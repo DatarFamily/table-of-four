@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams of Four Bridge Match</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #071b20;
+            --surface: #102b31;
+            --surface-2: #173b3e;
+            --text: #edf8f5;
+            --muted: #9ab8b5;
+            --primary: #55d6c2;
+            --accent: #f4b860;
+            --success: #68d391;
+            --danger: #f2777a;
+            --border: rgba(154, 220, 210, 0.16);
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background: radial-gradient(circle at 10% 0%, rgba(85,214,194,0.18), transparent 28%),
+                        radial-gradient(circle at 90% 20%, rgba(244,184,96,0.10), transparent 24%),
+                        linear-gradient(180deg, #061619 0%, #0b2529 100%);
+            overflow-x: hidden;
+        }
+        header {
+            padding: 1rem 1rem 0.5rem;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+        h1, h2, h3 {
+            margin: 0;
+            font-weight: 700;
+        }
+        h1 { font-size: clamp(1.55rem, 3vw, 2rem); letter-spacing: 0.01em; }
+        .page-note {
+            margin-top: 0.4rem;
+            color: var(--muted);
+            line-height: 1.45;
+        }
+        main {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 0 1rem 1.5rem;
+        }
+        .card {
+            background: linear-gradient(145deg, rgba(16,43,49,0.98), rgba(10,31,35,0.98));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.9rem;
+            box-shadow: 0 14px 28px rgba(0,0,0,0.18);
+            margin-bottom: 1rem;
+        }
+        .grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+        .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+        .grid-7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        .table-entry-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(110px, 1fr) max-content; align-items: end; }
+        .table-entry-grid .form-group:last-child button { white-space: nowrap; }
+        .grid-2 > *, .grid-3 > * { min-width: 0; }
+        .layout-wide {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            margin-left: 0;
+            border-radius: var(--radius);
+        }
+        .pair-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .header-row h2 {
+            margin-right: auto;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+        label { color: var(--text); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; }
+        input, select { background: rgba(7,27,32,0.72); border: 1px solid rgba(154,220,210,0.22); color: var(--text); padding: 0.68rem 0.78rem; border-radius: 9px; }
+        .director-control {
+            padding: 1rem;
+            border: 1px solid transparent;
+            border-radius: 14px;
+        }
+        .director-control input, .director-control select {
+            background: rgba(9, 26, 42, 0.58);
+        }
+        .import-control {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.42);
+        }
+        .team-control {
+            background: rgba(124, 58, 237, 0.16);
+            border-color: rgba(167, 139, 250, 0.46);
+        }
+        .boards-control {
+            background: rgba(34, 197, 94, 0.13);
+            border-color: rgba(74, 222, 128, 0.42);
+        }
+        .rounds-control {
+            background: rgba(239, 68, 68, 0.13);
+            border-color: rgba(248, 113, 113, 0.42);
+        }
+        input::placeholder, select::placeholder { color: rgba(231,237,245,0.7); }
+        input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        button { cursor: pointer; border: 1px solid transparent; border-radius: 9px; padding: 0.62rem 0.8rem; font-weight: 700; transition: transform 160ms ease, filter 160ms ease, background 160ms ease; }
+        button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        button:active { transform: translateY(0); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #2aa99b); color: #062426; box-shadow: 0 5px 14px rgba(42,169,155,0.18); }
+        .btn-secondary { background: rgba(154,220,210,0.10); border-color: rgba(154,220,210,0.18); color: var(--text); }
+        .btn-danger { background: rgba(242,119,122,0.18); border-color: rgba(242,119,122,0.45); color: #ffd9d8; }
+        .action-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+        .section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+        .section-header h2 { font-size: 1.1rem; }
+        .compact-display { background: rgba(7,27,32,0.38); border: 1px solid rgba(154,220,210,0.12); border-radius: 10px; padding: 0.65rem; }
+        .role-switch button { min-height: 2.7rem; }
+        .role-card .meta { max-width: 760px; }
+        .round-table-card { border-color: rgba(85,214,194,0.28); }
+        .cloud-card { border-color: rgba(244,184,96,0.22); }
+        .setup-card { border-color: rgba(85,214,194,0.22); }
+        .result-card { border-color: rgba(154,220,210,0.13); }
+        .setup-actions { justify-content: flex-start; }
+        .status-stack { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 0.65rem; }
+        .status-stack .meta { margin: 0 !important; }
+        .table-entry-card { border-color: rgba(244,184,96,0.28); }
+        .table-entry-header { align-items: flex-start; }
+        .table-entry-header .meta { max-width: 680px; }
+        .table-entry-card .table-entry-grid { gap: 0.65rem; }
+        .table-entry-card .table-entry-grid > .form-group:last-child { justify-content: flex-end; }
+        .table-entry-card .table-entry-grid > .form-group:last-child button { width: 100%; }
+        .summary-panel { margin-top: 0.75rem !important; padding: 0.75rem 0.75rem 0 !important; background: rgba(7,27,32,0.28); border-color: rgba(154,220,210,0.12); }
+        .meta { color: var(--muted); font-size: 0.95rem; }
+        .board-detail-dealer, .board-detail-vulnerability {
+            display: inline-block;
+            padding: 0.12rem 0.35rem;
+            border-radius: 0.35rem;
+            font-weight: 800;
+        }
+        .board-detail-dealer {
+            background: rgba(56, 189, 248, 0.22);
+            color: #bae6fd;
+        }
+        .board-detail-vulnerability {
+            background: rgba(251, 191, 36, 0.24);
+            color: #fde68a;
+        }
+        .view { display: none; }
+        .view.active { display: block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { text-align: left; padding: 0.9rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        th { color: var(--muted); font-weight: 600; }
+        td { color: var(--text); }
+        tbody tr:hover { background: rgba(255,255,255,0.04); }
+        #board-comparison-container > div { overflow-x: hidden !important; }
+        #board-comparison-container table { table-layout: fixed; font-size: 0.78rem; margin-top: 0.5rem; }
+        #board-comparison-container th, #board-comparison-container td { padding: 0.45rem 0.3rem; text-align: center; overflow-wrap: anywhere; }
+        #board-comparison-container th:nth-child(1) { width: 7%; }
+        #board-comparison-container th:nth-child(2) { width: 9%; }
+        #board-comparison-container th:nth-child(n+3) { width: 12%; }
+        .comparison-header-note { color: var(--muted); font-size: 0.65rem; font-weight: 400; white-space: nowrap; }
+        .comparison-score-cell { white-space: nowrap; }
+        .comparison-score-cell span, .comparison-score-cell strong { display: inline-block; min-width: 1.35rem; }
+        .comparison-score-separator { display: inline-block; margin: 0 0.12rem; color: var(--muted); }
+        .board-runs-difference {
+            background: linear-gradient(135deg, rgba(124,58,237,0.28), rgba(56,189,248,0.18));
+            color: #f5e8ff;
+            font-weight: 800;
+            border-left: 3px solid rgba(168,85,247,0.9);
+            border-right: 3px solid rgba(168,85,247,0.9);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+            text-align: center;
+        }
+        .chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.9rem; border-radius: 999px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; color: var(--text); }
+        .chip span { font-weight: 700; }
+        .round-table-grid .chip { width: calc(100% + 2rem + 2px); min-height: 46.1875px; margin-left: -1rem; justify-content: center; }
+        .round-table-grid > .form-group, .round-table-grid > .summary-card { min-height: 127.6875px; }
+        .pair-name { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 0.35rem; }
+        .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .summary-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1rem; }
+        .summary-card strong { display: block; margin-bottom: 0.5rem; }
+        .imp-positive { color: var(--success); }
+        .imp-negative { color: var(--danger); }
+        .bid-picker-host {
+            position: relative;
+        }
+        .bid-picker-popup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background: rgba(2, 6, 23, 0.84);
+            backdrop-filter: blur(6px);
+        }
+        .bid-picker-grid {
+            width: min(100%, 760px);
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.6rem;
+            padding: 0.9rem;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.98);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.32);
+        }
+        .bid-picker-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 0.25rem;
+        }
+        .bid-picker-grid button {
+            padding: 0.55rem 0.45rem;
+            font-size: 1rem;
+            min-height: 2.75rem;
+            white-space: nowrap;
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pass-action-btn {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.42));
+            border-color: rgba(251, 191, 36, 0.9);
+            color: #fef3c7;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
+            font-weight: 800;
+        }
+        .pass-action-btn:hover {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.35), rgba(249, 115, 22, 0.48));
+            border-color: rgba(253, 224, 71, 1);
+        }
+        .suit-symbol { font-weight: 800; }
+        .suit-clubs { color: #38bdf8; }
+        .suit-diamonds { color: #fb923c; }
+        .suit-hearts { color: #f43f5e; }
+        .suit-spades { color: #f8fafc; }
+        .btn-active {
+            box-shadow: 0 0 0 2px rgba(56,189,248,0.35);
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+        .view { display: none; }
+        .view.active { display: block; }
+        @media (max-width: 900px) { .grid-2, .grid-3, .grid-4, .grid-6, .summary-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 900px) {
+            .table-entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+            .table-entry-grid .bid-picker-host, .table-entry-grid > .form-group:last-child { grid-column: 1 / -1; }
+            #table-view .card { overflow-x: visible; }
+        }
+        @media (max-width: 560px) {
+            header, main { padding-left: 0.7rem; padding-right: 0.7rem; }
+            .card { padding: 0.75rem; }
+            .section-header { align-items: flex-start; flex-direction: column; gap: 0.2rem; }
+            .action-bar button { flex: 1 1 auto; }
+            .director-control { padding: 0.75rem; }
+            .round-table-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .round-table-grid > .summary-card { min-height: auto; }
+            .table-entry-grid { grid-template-columns: 1fr; }
+            .table-entry-grid .bid-picker-host, .table-entry-grid > .form-group:last-child { grid-column: auto; }
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
+</head>
+<body>
+<header>
+    <h1>Table of Four - Team Movement</h1>
+    <p class="page-note">Track a Teams of Four bridge match with two tables, two teams (A and B), and two pairs per team playing identical boards.</p>
+</header>
+<main>
+    <div class="card role-card">
+        <div class="section-header"><h2>Select Role</h2><span class="meta">Choose the working view</span></div>
+        <div class="grid grid-2 role-switch" style="margin-top: 0.75rem; gap: 0.75rem;">
+            <button id="director-btn" class="btn btn-primary" onclick="app.showView('director')">Director / Admin</button>
+            <button id="table-btn" class="btn btn-secondary" onclick="app.showView('table')">Table / User</button>
+        </div>
+        <p class="meta" style="margin-top: 0.65rem;">Director can set up pair rosters, review assignments, and monitor results. Table users can only enter scores for their board.</p>
+    </div>
+
+    <div class="card layout-wide round-table-card">
+        <div class="header-row section-header">
+            <h2>Round &amp; Table</h2>
+            <span class="meta">Live table assignment</span>
+        </div>
+            <div class="grid grid-4 round-table-grid" style="margin-top: 0.75rem;">
+            <div class="form-group">
+                <label for="round-select">Round</label>
+                <select id="round-select" onchange="app.onRoundOrTableChange()"></select>
+            </div>
+            <div class="form-group">
+                <label for="table-select">Table</label>
+                <select id="table-select" onchange="app.onRoundOrTableChange()">
+                    <option value="1">Table 1</option>
+                    <option value="2">Table 2</option>
+                </select>
+            </div>
+                <div class="summary-card compact-display" style="padding: 0.7rem;">
+                <strong>NS Pair</strong>
+                <div id="team-ns" class="chip" style="margin-top: 0.75rem;"><span>A</span></div>
+                <div id="team-ns-members" class="meta" style="margin-top: 0.5rem;"></div>
+            </div>
+                <div class="summary-card compact-display" style="padding: 0.7rem;">
+                <strong>EW Pair</strong>
+                <div id="team-ew" class="chip" style="margin-top: 0.75rem;"><span>B</span></div>
+                <div id="team-ew-members" class="meta" style="margin-top: 0.5rem;"></div>
+            </div>
+        </div>
+    </div>
+
+    <section id="director-view" class="view active">
+        <div class="card cloud-card">
+            <div class="section-header"><h2>Firebase Cloud Sync</h2><span class="meta">Connection &amp; data transfer</span></div>
+            <div class="grid grid-3" style="margin-top: 1rem; gap: 1rem;">
+                <div class="form-group">
+                    <label for="cloud-project-id">Firebase Project ID</label>
+                    <input id="cloud-project-id" class="form-control" type="text" placeholder="my-project-id">
+                </div>
+                <div class="form-group">
+                    <label for="cloud-api-key">API Key</label>
+                    <input id="cloud-api-key" class="form-control" type="text" placeholder="AIza...">
+                </div>
+                <div class="form-group">
+                    <label for="cloud-db-url">Realtime DB URL</label>
+                    <input id="cloud-db-url" class="form-control" type="text" placeholder="https://...firebaseio.com">
+                </div>
+            </div>
+            <div class="action-bar">
+                <button class="btn btn-primary" onclick="app.saveCloudSettings()">Connect to Firebase</button>
+                <button class="btn btn-secondary" onclick="app.loadCloudState()">Load Cloud State</button>
+                <button class="btn btn-secondary" onclick="app.flushPendingWrites()">Flush Pending Writes</button>
+                <button class="btn-danger" onclick="app.deleteAllDbData()">Delete All DB Data</button>
+            </div>
+            <div class="status-stack">
+                <p class="meta" id="cloud-status">Cloud status: disconnected.</p>
+                <p class="meta" id="cloud-pending">Pending writes: 0.</p>
+                <p class="meta" id="cloud-error" style="color: var(--danger);"></p>
+            </div>
+        </div>
+
+        <div class="card setup-card">
+            <div class="section-header"><h2>Director Setup</h2><span class="meta">Roster, teams, and match structure</span></div>
+            <div class="grid grid-3" style="margin-top: 0.75rem; gap: 0.75rem; align-items: start;">
+                <div class="form-group director-control import-control">
+                    <label for="pair-file">Import Pair CSV</label>
+                    <input id="pair-file" type="file" accept=".csv" onchange="app.handleCsvUpload(event)">
+                    <p class="meta">CSV may be 4 rows of pair names (A1, A2, B1, B2 order), or include columns Team, Pair.</p>
+                </div>
+                <div class="form-group director-control team-control">
+                    <label>Set Teams</label>
+                    <div class="grid grid-2" style="gap: 0.75rem;">
+                        <div>
+                            <label for="team-a-pair">Team A - Pair 1</label>
+                            <select id="team-a-pair"></select>
+                        </div>
+                        <div>
+                            <label for="team-b-pair">Team A - Pair 2</label>
+                            <select id="team-b-pair"></select>
+                        </div>
+                    </div>
+                    <button class="btn-primary" style="margin-top: 0.65rem;" onclick="app.setTeams()">Set Teams</button>
+                    <div id="team-assignment-display" class="meta" style="margin-top: 0.65rem;"></div>
+                </div>
+                <div class="form-group" style="max-width: 520px;">
+                    <div class="grid grid-2" style="gap: 1rem;">
+                    <div class="director-control boards-control">
+                    <label for="boards-per-round-setting">Boards per Round</label>
+                    <select id="boards-per-round-setting" onchange="app.updateBoardNumberOptions(true)">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                        <option value="13">13</option>
+                        <option value="14">14</option>
+                        <option value="15">15</option>
+                        <option value="16">16</option>
+                        <option value="17">17</option>
+                        <option value="18">18</option>
+                        <option value="19">19</option>
+                        <option value="20">20</option>
+                        <option value="21">21</option>
+                        <option value="22">22</option>
+                        <option value="23">23</option>
+                        <option value="24">24</option>
+                        <option value="25">25</option>
+                        <option value="26">26</option>
+                        <option value="27">27</option>
+                        <option value="28">28</option>
+                        <option value="29">29</option>
+                        <option value="30">30</option>
+                        <option value="31">31</option>
+                        <option value="32">32</option>
+                        <option value="33">33</option>
+                        <option value="34">34</option>
+                        <option value="35">35</option>
+                        <option value="36">36</option>
+                    </select>
+                </div>
+                <div class="director-control rounds-control">
+                    <label for="round-count-setting">Number of Rounds</label>
+                    <select id="round-count-setting" onchange="app.setRoundCount(this.value)">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3" selected>3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                        <option value="9">9</option>
+                        <option value="10">10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+                </div>
+                </div>
+                <div class="action-bar setup-actions">
+                    <button id="pair-schedule-toggle" class="btn-secondary" onclick="app.togglePairSchedule()">Show Pair Schedule</button>
+                    <button class="btn-primary" onclick="app.uploadRosterToCloud()">Upload Roster to Firebase</button>
+                    <button class="btn-secondary" type="button" onclick="app.exportGameScoreCsv()">Export game score</button>
+                    <button class="btn-secondary" type="button" onclick="app.triggerCsvImport()">Import CSV</button>
+                    <input id="game-score-csv-input" type="file" accept=".csv" style="display:none;" onchange="app.importCsvFile(event)">
+                </div>
+            </div>
+            </div>
+            <div id="pair-schedule-container" class="compact-display" style="display: none; margin-top: 0.75rem; color: var(--text);"></div>
+        </div>
+
+        <div class="card result-card">
+            <div class="section-header"><h2>Director Score Entry</h2><span class="meta">Record a raw board difference</span></div>
+            <div class="grid grid-7 table-entry-grid" style="margin-top: 0.75rem;">
+                <div class="form-group">
+                    <label for="director-board-number">Board Number</label>
+                    <select id="director-board-number"></select>
+                </div>
+                <div class="form-group">
+                    <label for="score-diff">NS Score Difference</label>
+                    <input id="score-diff" type="number" step="1" value="0" placeholder="Positive = NS ahead for Table 1, EW ahead for Table 2">
+                </div>
+                <div class="form-group" style="align-self: end;">
+                    <button class="btn-primary" onclick="app.addBoardResult()">Add Board Result</button>
+                </div>
+            </div>
+            <p class="meta" style="margin-top: 0.65rem;">Director can enter raw board score differences and monitor results for both tables.</p>
+        </div>
+
+        <div class="card result-card">
+            <div class="section-header"><h2>Assigned Positions</h2><span class="meta">Round-by-round seating</span></div>
+            <div class="compact-display" style="overflow-x:auto; margin-top: 0.75rem;">
+                <table>
+                    <thead>
+                        <tr><th>Round</th><th>Table</th><th>NS</th><th>EW</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="assigned-positions-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card result-card">
+            <div class="section-header"><h2>Board Results</h2><span class="meta">Recorded scores</span></div>
+            <div id="board-results-container" class="compact-display" style="margin-top: 0.75rem;"></div>
+        </div>
+
+        <div class="card result-card">
+            <div class="section-header"><h2>Board Runs Comparison</h2><span class="meta">Table 1 versus Table 2</span></div>
+            <p class="meta">For each board, compares how it was played at Table 1 and Table 2 with NS/EW scores.</p>
+            <div id="board-runs-comparison-container"></div>
+        </div>
+
+        <div id="board-comparison-container" hidden></div>
+
+        <div class="card result-card">
+            <div class="section-header"><h2>Team Raw Summary</h2><span class="meta">Totals and printable report</span></div>
+            <div class="card summary-panel">
+                <h3>Round-by-Round Pair Raw Scores</h3>
+                <div id="round-pair-scores"></div>
+            </div>
+            <div class="card summary-panel">
+                <h3>Team Scores</h3>
+                <div id="team-scores"></div>
+            </div>
+            <div class="card summary-panel">
+                <h3>Combined Result Sheet</h3>
+                <p class="meta">Printable summary of pair raw score totals and board comparisons.</p>
+                <button class="btn-secondary" onclick="app.printCombinedSheet()">Print Combined Result Sheet</button>
+                <div id="combined-sheet-container" style="margin-top: 1rem;"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="table-view" class="view">
+        <div class="card table-entry-card">
+            <div class="section-header table-entry-header" style="margin-bottom:0.65rem;">
+                <div>
+                    <h2 style="margin:0;">Table Entry</h2>
+                    <p id="table-score-preview" class="meta" style="margin:0.25rem 0 0; color:#fbbf24; font-weight:700;">Enter the contract to preview the calculated score. EW team must confirm the calculated score before it is recorded.</p>
+                    <p style="margin:0.35rem 0 0; font-weight:700;"><span id="table-board-details"></span> <span id="table-board-number-details" style="color:var(--danger);"></span></p>
+                </div>
+                <button class="btn btn-secondary" type="button" onclick="app.signInTableUser()" style="white-space:nowrap;">Sign in to Firebase</button>
+            </div>
+            <div class="grid grid-7 table-entry-grid" style="margin-top: 0.75rem;">
+                <div class="form-group">
+                    <label for="table-board-number">Board Number</label>
+                    <select id="table-board-number" onchange="app.updateTableBoardDetails()"></select>
+                </div>
+                <div class="form-group bid-picker-host">
+                    <label>Contract Bid</label>
+                    <button id="table-bid-picker-btn" class="btn-secondary" type="button" onclick="app.toggleBidPicker()" style="text-align: left;">Select bid</button>
+                    <input id="table-selected-bid" type="hidden" value="">
+                    <div id="table-bid-picker" class="bid-picker-popup">
+                        <div class="bid-picker-grid">
+                            <div class="bid-picker-actions">
+                                <button class="btn-secondary" type="button" onclick="app.clearSelectedBid()">Clear</button>
+                                <button class="btn-secondary pass-action-btn" type="button" onclick="app.selectBid('PASS')">Pass</button>
+                                <button class="btn-secondary" type="button" onclick="app.closeBidPicker()">Cancel</button>
+                            </div>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('1C')">1C</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('1D')">1D</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('1H')">1H</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('1S')">1S</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('1NT')">1NT</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('2C')">2C</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('2D')">2D</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('2H')">2H</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('2S')">2S</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('2NT')">2NT</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('3C')">3C</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('3D')">3D</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('3H')">3H</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('3S')">3S</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('3NT')">3NT</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('4C')">4C</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('4D')">4D</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('4H')">4H</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('4S')">4S</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('4NT')">4NT</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('5C')">5C</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('5D')">5D</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('5H')">5H</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('5S')">5S</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('5NT')">5NT</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('6C')">6C</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('6D')">6D</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('6H')">6H</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('6S')">6S</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('6NT')">6NT</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('7C')">7C</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('7D')">7D</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('7H')">7H</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('7S')">7S</button>
+                            <button class="btn-secondary" type="button" onclick="app.selectBid('7NT')">7NT</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="table-declarer">Declarer / Bidder</label>
+                    <select id="table-declarer" onchange="app.updateTableBoardDetails(); app.updateTableScorePreview()">
+                        <option value="North">North</option>
+                        <option value="South">South</option>
+                        <option value="East">East</option>
+                        <option value="West">West</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="table-double-status">Double Status</label>
+                    <select id="table-double-status" onchange="app.updateTableScorePreview()">
+                        <option value="undoubled">Undoubled</option>
+                        <option value="doubled">Doubled</option>
+                        <option value="redoubled">Redoubled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="table-vulnerable">Vulnerable</label>
+                    <select id="table-vulnerable" disabled>
+                        <option value="false">No</option>
+                        <option value="true">Yes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="table-tricks-taken">Tricks Taken</label>
+                    <input id="table-tricks-taken" type="number" min="0" max="13" value="0" onchange="app.updateTableScorePreview()">
+                </div>
+                <div class="form-group" style="align-self: end;">
+                    <button class="btn-primary" onclick="app.addBoardResult()">Submit Score</button>
+                </div>
+            </div>
+            <p id="record-mode-hint" class="meta" style="margin-top: 0.75rem;">Table users can only submit contract entries; setup is not available from this view.</p>
+        </div>
+    </section>
+</main>
+<script>
+const app = {
+    teams: ['P1', 'P2', 'P3', 'P4'],
+    currentRole: 'director',
+    teamPairs: {},
+    cloud: {
+        projectId: '',
+        apiKey: '',
+        databaseUrl: '',
+        db: null,
+        auth: null,
+        isConnected: false,
+        pendingWrites: [],
+        realtimeAttached: false,
+    },
+    showTeamNames: true,
+    boardsPerRound: 3,
+    roundCount: 3,
+    teamAssignments: { teamA: ['P1', 'P2'], teamB: ['P3', 'P4'] },
+    rounds: {},
+    entries: [],
+
+    init() {
+        this.renderPositionLabels();
+        this.renderAssignedPositions();
+        this.renderBoardResults();
+        this.renderSummaries();
+        this.updateBoardNumberOptions();
+        this.showView(this.currentRole);
+
+        const projectId = localStorage.getItem('cloud_project_id') || '';
+        const apiKey = localStorage.getItem('cloud_api_key') || '';
+        const databaseUrl = localStorage.getItem('cloud_db_url') || '';
+        const storedBoards = localStorage.getItem('boards_per_round');
+        const storedRoundCount = localStorage.getItem('round_count');
+        const storedTeamPairs = localStorage.getItem('team_pairs');
+        const storedTeamAssignments = localStorage.getItem('team_assignments');
+        const storedRounds = localStorage.getItem('round_assignments');
+        this.cloud.projectId = projectId;
+        this.cloud.apiKey = apiKey;
+        this.cloud.databaseUrl = databaseUrl;
+
+        const projectEl = document.getElementById('cloud-project-id');
+        const apiKeyEl = document.getElementById('cloud-api-key');
+        const urlEl = document.getElementById('cloud-db-url');
+        if (projectEl) projectEl.value = projectId;
+        if (apiKeyEl) apiKeyEl.value = apiKey;
+        if (urlEl) urlEl.value = databaseUrl;
+
+        if (storedBoards) {
+            this.boardsPerRound = parseInt(storedBoards, 10) || this.boardsPerRound;
+        }
+        if (storedRoundCount) {
+            const parsedRoundCount = parseInt(storedRoundCount, 10);
+            if (Number.isFinite(parsedRoundCount) && parsedRoundCount > 0) {
+                this.roundCount = parsedRoundCount;
+            }
+        }
+        if (storedTeamPairs) {
+            try {
+                const parsedPairs = JSON.parse(storedTeamPairs);
+                if (parsedPairs && typeof parsedPairs === 'object') {
+                    this.teamPairs = { ...this.teamPairs, ...parsedPairs };
+                }
+            } catch (error) {
+                console.warn('Failed to load stored team pairs', error);
+            }
+        }
+        if (storedTeamAssignments) {
+            try {
+                const parsedAssignments = JSON.parse(storedTeamAssignments);
+                if (parsedAssignments && Array.isArray(parsedAssignments.teamA) && Array.isArray(parsedAssignments.teamB)) {
+                    const selectedPairs = parsedAssignments.teamA.length >= 2
+                        ? parsedAssignments.teamA.slice(0, 2)
+                        : [parsedAssignments.teamA[0], parsedAssignments.teamB[0]].filter(Boolean);
+                    this.teamAssignments = this.buildTeamAssignments(selectedPairs);
+                }
+            } catch (error) {
+                console.warn('Failed to load stored team assignments', error);
+            }
+        }
+        this.rounds = this.buildRoundRobinRounds();
+        if (storedRounds) {
+            try {
+                const parsedRounds = JSON.parse(storedRounds);
+                if (parsedRounds && typeof parsedRounds === 'object') {
+                    this.rounds = parsedRounds;
+                }
+            } catch (error) {
+                console.warn('Failed to load stored round assignments', error);
+            }
+        }
+        const generatedRounds = this.buildRoundRobinRounds(Object.keys(this.teamPairs));
+        this.rounds = { ...generatedRounds, ...this.rounds };
+        this.updateBoardNumberOptions();
+        this.updateRoundOptions();
+        this.populateTeamSelectors();
+        this.renderTeamAssignmentDisplay();
+        this.renderAssignedPositions();
+        this.renderPairSchedule();
+        this.renderPositionLabels();
+
+        if (projectId && apiKey) {
+            this.initFirebase();
+        }
+    },
+
+    onRoundOrTableChange() {
+        ['director-board-number', 'table-board-number'].forEach(id => {
+            const select = document.getElementById(id);
+            if (select && select.options.length) {
+                select.value = '1';
+            }
+        });
+        this.renderPositionLabels();
+        this.updateTableBoardDetails();
+    },
+
+    setBoardsPerRound(value) {
+        const configured = parseInt(value, 10);
+        this.boardsPerRound = Number.isFinite(configured) && configured > 0 ? Math.min(configured, 36) : 3;
+        localStorage.setItem('boards_per_round', String(this.boardsPerRound));
+        this.updateBoardNumberOptions();
+    },
+
+    setRoundCount(value) {
+        const configured = parseInt(value, 10);
+        if (!Number.isFinite(configured) || configured < 1) {
+            const settingEl = document.getElementById('round-count-setting');
+            if (settingEl) settingEl.value = String(this.roundCount);
+            return;
+        }
+
+        const previousRounds = this.rounds && typeof this.rounds === 'object' ? { ...this.rounds } : {};
+        const defaultRounds = this.buildRoundRobinRounds(Object.keys(this.teamPairs), configured);
+        const nextRounds = {};
+
+        for (let round = 1; round <= configured; round++) {
+            const roundKey = String(round);
+            const previousRound = previousRounds[roundKey] || previousRounds[round] || {};
+            const defaultRound = defaultRounds[roundKey] || {};
+            nextRounds[roundKey] = {
+                table1: { ...(previousRound.table1 || defaultRound.table1 || { ns: 'P1', ew: 'P2' }) },
+                table2: { ...(previousRound.table2 || defaultRound.table2 || { ns: 'P3', ew: 'P4' }) }
+            };
+        }
+
+        this.roundCount = configured;
+        this.rounds = nextRounds;
+        localStorage.setItem('round_count', String(this.roundCount));
+        localStorage.setItem('round_assignments', JSON.stringify(this.rounds));
+        this.updateRoundOptions();
+        this.renderAssignedPositions();
+        this.renderPairSchedule();
+        this.renderPositionLabels();
+    },
+
+    populateTeamSelectors() {
+        const pairCodes = ['P1', 'P2', 'P3', 'P4'];
+        const selectorIds = ['team-a-pair', 'team-b-pair'];
+        selectorIds.forEach((id, index) => {
+            const select = document.getElementById(id);
+            if (!select) return;
+            const assignment = this.teamAssignments.teamA[index];
+            select.innerHTML = pairCodes.map(pairCode => `<option value="${pairCode}">${this.getTeamDisplayName(pairCode)}</option>`).join('');
+            select.value = pairCodes.includes(assignment) ? assignment : (index === 0 ? 'P1' : 'P2');
+        });
+    },
+
+    setTeams() {
+        const selectedPairs = [
+            document.getElementById('team-a-pair').value,
+            document.getElementById('team-b-pair').value
+        ];
+        if (new Set(selectedPairs).size !== 2) {
+            return alert('Select two different pairs, one for each team.');
+        }
+
+        this.teamAssignments = this.buildTeamAssignments(selectedPairs);
+        localStorage.setItem('team_assignments', JSON.stringify(this.teamAssignments));
+        this.renderTeamAssignmentDisplay();
+        this.renderSummaries();
+        alert('Teams set successfully.');
+    },
+
+    buildTeamAssignments(selectedPairs) {
+        const pairCodes = ['P1', 'P2', 'P3', 'P4'];
+        const teamA = pairCodes.filter(pair => selectedPairs.includes(pair));
+        return { teamA, teamB: pairCodes.filter(pair => !teamA.includes(pair)) };
+    },
+
+    renderTeamAssignmentDisplay() {
+        const container = document.getElementById('team-assignment-display');
+        if (!container) return;
+        const teamA = this.teamAssignments.teamA.map(pair => this.getTeamDisplayName(pair)).join(' and ');
+        const teamB = this.teamAssignments.teamB.map(pair => this.getTeamDisplayName(pair)).join(' and ');
+        container.innerHTML = `<strong>Team A:</strong> ${teamA}<br><strong>Team B:</strong> ${teamB}`;
+    },
+
+    updateRoundOptions() {
+        const roundSelect = document.getElementById('round-select');
+        const settingEl = document.getElementById('round-count-setting');
+        if (!roundSelect) return;
+
+        const currentValue = roundSelect.value;
+        roundSelect.innerHTML = '';
+        for (let round = 1; round <= this.roundCount; round++) {
+            const option = document.createElement('option');
+            option.value = String(round);
+            option.textContent = `Round ${round}`;
+            option.selected = String(round) === currentValue;
+            roundSelect.appendChild(option);
+        }
+        if (!roundSelect.value && roundSelect.options.length) {
+            roundSelect.value = '1';
+        }
+        if (settingEl) settingEl.value = String(this.roundCount);
+    },
+
+    updateBoardNumberOptions(forceFromSetting = false) {
+        const settingEl = document.getElementById('boards-per-round-setting');
+        let configured = this.boardsPerRound;
+
+        if (forceFromSetting && settingEl) {
+            const parsed = parseInt(settingEl.value, 10);
+            configured = Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, 36) : this.boardsPerRound;
+        } else {
+            const storedBoards = localStorage.getItem('boards_per_round');
+            const parsedStored = parseInt(storedBoards, 10);
+            configured = Number.isFinite(parsedStored) && parsedStored > 0 ? Math.min(parsedStored, 36) : this.boardsPerRound;
+        }
+
+        this.boardsPerRound = Math.min(configured, 36);
+
+        const boardSelectIds = ['director-board-number', 'table-board-number'];
+        boardSelectIds.forEach(id => {
+            const select = document.getElementById(id);
+            if (!select) return;
+
+            const currentValue = select.value;
+            select.innerHTML = '';
+            for (let i = 1; i <= this.boardsPerRound; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i;
+                if (String(i) === String(currentValue)) option.selected = true;
+                select.appendChild(option);
+            }
+            if (!select.value && select.options.length) {
+                select.value = String(this.boardsPerRound);
+            }
+        });
+
+        if (settingEl) {
+            settingEl.value = String(this.boardsPerRound);
+        }
+
+        localStorage.setItem('boards_per_round', String(this.boardsPerRound));
+        this.updateTableBoardDetails();
+    },
+
+    getBoardDetails(realBoardNumber) {
+        const cycle = [
+            { dealer: 'North', vulnerability: 'None' },
+            { dealer: 'East', vulnerability: 'NS' },
+            { dealer: 'South', vulnerability: 'EW' },
+            { dealer: 'West', vulnerability: 'Both' },
+            { dealer: 'North', vulnerability: 'NS' },
+            { dealer: 'East', vulnerability: 'EW' },
+            { dealer: 'South', vulnerability: 'Both' },
+            { dealer: 'West', vulnerability: 'None' },
+            { dealer: 'North', vulnerability: 'EW' },
+            { dealer: 'East', vulnerability: 'Both' },
+            { dealer: 'South', vulnerability: 'None' },
+            { dealer: 'West', vulnerability: 'NS' },
+            { dealer: 'North', vulnerability: 'Both' },
+            { dealer: 'East', vulnerability: 'None' },
+            { dealer: 'South', vulnerability: 'NS' },
+            { dealer: 'West', vulnerability: 'EW' }
+        ];
+        const index = ((Number(realBoardNumber) - 1) % cycle.length + cycle.length) % cycle.length;
+        return cycle[index];
+    },
+
+    getSelectedTableBoardDetails() {
+        const round = parseInt(document.getElementById('round-select').value, 10);
+        const board = parseInt(document.getElementById('table-board-number').value, 10);
+        return this.getBoardDetails(this.getRealBoardNumber(round, board));
+    },
+
+    isVulnerableForDeclarer(vulnerability, declarer) {
+        const declarerSide = ['North', 'South'].includes(declarer) ? 'NS' : 'EW';
+        return vulnerability === 'Both' || vulnerability === declarerSide;
+    },
+
+    updateTableBoardDetails() {
+        const boardSelect = document.getElementById('table-board-number');
+        const boardNumberDetails = document.getElementById('table-board-number-details');
+        const details = document.getElementById('table-board-details');
+        const vulnerabilitySelect = document.getElementById('table-vulnerable');
+        if (!boardSelect || !details || !vulnerabilitySelect || !boardSelect.value) return;
+
+        const round = parseInt(document.getElementById('round-select').value, 10);
+        const board = parseInt(boardSelect.value, 10);
+        const realBoard = this.getRealBoardNumber(round, board);
+        const boardDetails = this.getBoardDetails(realBoard);
+        const declarer = document.getElementById('table-declarer').value;
+        const vulnerable = this.isVulnerableForDeclarer(boardDetails.vulnerability, declarer);
+        vulnerabilitySelect.value = String(vulnerable);
+        if (boardNumberDetails) {
+            boardNumberDetails.textContent = `Local board ${board} / Real board ${realBoard}`;
+        }
+        const vulnerabilityText = boardDetails.vulnerability === 'None' ? 'None vulnerable' : boardDetails.vulnerability === 'Both' ? 'Both vulnerable' : `${boardDetails.vulnerability} vulnerable`;
+        details.innerHTML = `Real board ${realBoard}: Dealer <span class="board-detail-dealer">${boardDetails.dealer}</span>; <span class="board-detail-vulnerability">${vulnerabilityText}</span>.`;
+    },
+
+    showView(role) {
+        const directorView = document.getElementById('director-view');
+        const tableView = document.getElementById('table-view');
+        const directorBtn = document.getElementById('director-btn');
+        const tableBtn = document.getElementById('table-btn');
+
+        if (directorView && tableView && directorBtn && tableBtn) {
+            const isTable = role === 'table';
+            directorView.classList.toggle('active', !isTable);
+            tableView.classList.toggle('active', isTable);
+            directorBtn.classList.toggle('btn-active', !isTable);
+            tableBtn.classList.toggle('btn-active', isTable);
+        }
+
+        this.currentRole = role;
+        this.renderPositionLabels();
+    },
+
+    buildRoundRobinRounds(pairIds = ['P1', 'P2', 'P3', 'P4'], roundCount = this.roundCount) {
+        const ids = Array.isArray(pairIds) && pairIds.length ? pairIds : ['P1', 'P2', 'P3', 'P4'];
+        const rounds = {};
+        const schedule = [
+            [{ ns: ids[0], ew: ids[1] }, { ns: ids[2], ew: ids[3] }],
+            [{ ns: ids[0], ew: ids[2] }, { ns: ids[1], ew: ids[3] }],
+            [{ ns: ids[0], ew: ids[3] }, { ns: ids[1], ew: ids[2] }]
+        ];
+        const totalRounds = Number.isFinite(Number(roundCount)) && Number(roundCount) > 0 ? Number(roundCount) : 3;
+        for (let index = 0; index < totalRounds; index++) {
+            const tables = schedule[index % schedule.length];
+            rounds[index + 1] = {
+                table1: tables[0],
+                table2: tables[1]
+            };
+        }
+        return rounds;
+    },
+
+    getTeamDisplayName(teamCode) {
+        const code = String(teamCode || '').trim().toUpperCase();
+        if (!code) return '';
+        const rawValue = this.teamPairs[code] || '';
+        if (!rawValue) {
+            if (/^P\d+$/i.test(code)) return `Pair ${code.slice(1)}`;
+            return code;
+        }
+        const normalized = String(rawValue).replace(/\s+/g, ' ').trim();
+        const parts = normalized
+            .split(/\s*(?:-|–|\/|,|\|)\s*/)
+            .map(part => part.trim())
+            .filter(Boolean);
+        return parts.length > 1 ? parts.join(' - ') : normalized.replace(/^team\s+/i, '');
+    },
+
+    formatTeamMembers(teamCode) {
+        const code = String(teamCode || '').trim().toUpperCase();
+        if (!code) return '';
+        const rawValue = this.teamPairs[code] || '';
+        if (!rawValue) return '';
+        const normalized = String(rawValue).replace(/\s+/g, ' ').trim();
+        const parts = normalized
+            .split(/\s*(?:-|–|\/|,|\|)\s*/)
+            .map(part => part.trim())
+            .filter(Boolean);
+        return parts.length > 1 ? parts.join(', ') : normalized.replace(/^team\s+/i, '');
+    },
+
+    getSeatTeamCode(seatCode) {
+        const code = String(seatCode || '').trim().toUpperCase();
+        if (!code) return '';
+        return code;
+    },
+
+    getRealBoardNumber(round, board) {
+        const roundNum = Number(round) || 0;
+        const boardNum = Number(board) || 0;
+        return this.boardsPerRound * (roundNum - 1) + boardNum;
+    },
+
+    renderPositionLabels() {
+        const round = parseInt(document.getElementById('round-select').value, 10);
+        const table = parseInt(document.getElementById('table-select').value, 10);
+        const position = this.rounds && this.rounds[round] ? this.rounds[round][`table${table}`] : null;
+        if (!position) {
+            document.getElementById('team-ns').innerHTML = '<span>Pair 1</span>';
+            document.getElementById('team-ew').innerHTML = '<span>Pair 2</span>';
+            document.getElementById('team-ns-members').textContent = '';
+            document.getElementById('team-ew-members').textContent = '';
+            return;
+        }
+        const nsLabel = this.showTeamNames ? this.getTeamDisplayName(position.ns) : position.ns;
+        const ewLabel = this.showTeamNames ? this.getTeamDisplayName(position.ew) : position.ew;
+        document.getElementById('team-ns').innerHTML = `<span>${nsLabel}</span>`;
+        document.getElementById('team-ew').innerHTML = `<span>${ewLabel}</span>`;
+        document.getElementById('team-ns-members').textContent = '';
+        document.getElementById('team-ew-members').textContent = '';
+    },
+
+    initFirebase() {
+        if (!this.cloud.projectId || !this.cloud.apiKey) {
+            return alert('Firebase Project ID and API Key are required.');
+        }
+
+        try {
+            const dbUrl = this.cloud.databaseUrl || `https://${this.cloud.projectId}-default-rtdb.firebaseio.com`;
+            if (!firebase.apps.length) {
+                firebase.initializeApp({
+                    apiKey: this.cloud.apiKey,
+                    authDomain: `${this.cloud.projectId}.firebaseapp.com`,
+                    databaseURL: dbUrl,
+                    projectId: this.cloud.projectId,
+                });
+            }
+
+            this.cloud.auth = firebase.auth();
+            this.cloud.db = firebase.database();
+            this.cloud.databaseUrl = dbUrl;
+
+            this.cloud.auth.onAuthStateChanged(user => {
+                if (user) {
+                    this.cloud.isConnected = true;
+                    this.showTeamNames = true;
+                    this.updateCloudStatus();
+                    this.attachRealtimeListeners();
+                    this.flushPendingWrites();
+                    this.loadCloudState();
+                } else {
+                    this.cloud.isConnected = false;
+                    this.updateCloudStatus();
+                }
+            });
+
+            this.cloud.auth.signInAnonymously().catch(error => {
+                console.error('Firebase auth error:', error);
+                this.cloud.lastError = 'Firebase sign-in failed: ' + (error.message || error.code);
+                this.cloud.isConnected = false;
+                this.updateCloudStatus();
+            });
+
+            this.updateCloudStatus();
+        } catch (error) {
+            console.error('Firebase init error:', error);
+            alert('Firebase initialization failed. Please check your settings.');
+            this.cloud.isConnected = false;
+            this.updateCloudStatus();
+        }
+    },
+
+    signInTableUser() {
+        if (!this.cloud.projectId || !this.cloud.apiKey) {
+            return alert('Please enter Firebase Project ID and API Key in the director setup first.');
+        }
+        if (!this.cloud.auth) {
+            this.initFirebase();
+        }
+        if (!this.cloud.auth) {
+            return;
+        }
+        this.cloud.auth.signInAnonymously().then(() => {
+            this.cloud.isConnected = true;
+            this.updateCloudStatus();
+            alert('Table user signed in to Firebase.');
+        }).catch(error => {
+            console.error('Table sign-in error:', error);
+            this.cloud.lastError = 'Table sign-in failed: ' + (error.message || error.code);
+            this.cloud.isConnected = false;
+            this.updateCloudStatus();
+            alert('Table sign-in failed: ' + (error.message || error.code));
+        });
+    },
+
+    saveCloudSettings() {
+        const projectId = document.getElementById('cloud-project-id').value.trim();
+        const apiKey = document.getElementById('cloud-api-key').value.trim();
+        const databaseUrl = document.getElementById('cloud-db-url').value.trim();
+
+        if (!projectId || !apiKey) {
+            return alert('Please enter both a Firebase Project ID and API Key.');
+        }
+
+        localStorage.setItem('cloud_project_id', projectId);
+        localStorage.setItem('cloud_api_key', apiKey);
+        localStorage.setItem('cloud_db_url', databaseUrl);
+
+        this.cloud.projectId = projectId;
+        this.cloud.apiKey = apiKey;
+        this.cloud.databaseUrl = databaseUrl;
+
+        this.initFirebase();
+    },
+
+    updateCloudStatus() {
+        const statusEl = document.getElementById('cloud-status');
+        const pendingEl = document.getElementById('cloud-pending');
+        const errorEl = document.getElementById('cloud-error');
+        if (statusEl) {
+            statusEl.textContent = this.cloud.isConnected ? 'Cloud status: connected.' : 'Cloud status: disconnected.';
+        }
+        if (pendingEl) {
+            pendingEl.textContent = `Pending writes: ${this.cloud.pendingWrites.length}.`;
+        }
+        if (errorEl) {
+            errorEl.textContent = this.cloud.lastError || '';
+        }
+    },
+
+    queueBoardResult(entry) {
+        this.cloud.pendingWrites.push(entry);
+        this.updateCloudStatus();
+    },
+
+    attachRealtimeListeners() {
+        if (!this.cloud.db || this.cloud.realtimeAttached) return;
+        this.cloud.realtimeAttached = true;
+
+        this.cloud.db.ref('tableResults').on('value', snapshot => {
+            const data = snapshot.val();
+            this.entries = this.mergeEntries(this.buildEntriesFromCloudData(data));
+            this.renderBoardResults();
+            this.renderSummaries();
+            this.updateCloudStatus();
+        });
+
+        this.cloud.db.ref('config/boardsPerRound').on('value', snapshot => {
+            const value = snapshot.val();
+            if (value) {
+                this.setBoardsPerRound(value);
+            }
+        });
+
+        this.cloud.db.ref('config/roundCount').on('value', snapshot => {
+            const value = snapshot.val();
+            if (value) {
+                this.setRoundCount(value);
+            }
+        });
+    },
+
+    mergeEntries(cloudEntries) {
+        const merged = [...this.entries];
+        cloudEntries.forEach(entry => {
+            const existingIndex = merged.findIndex(item => item.round === entry.round && item.table === entry.table && item.board === entry.board);
+            if (existingIndex >= 0) {
+                merged[existingIndex] = entry;
+            } else {
+                merged.push(entry);
+            }
+        });
+        return merged.sort((a, b) => a.round - b.round || a.table - b.table || a.board - b.board);
+    },
+
+    buildEntriesFromCloudData(data) {
+        const resultEntries = [];
+        if (!data || typeof data !== 'object') {
+            return resultEntries;
+        }
+
+        Object.entries(data).forEach(([tableKey, tableData]) => {
+            if (!tableData || !tableData.scores) return;
+            Object.entries(tableData.scores).forEach(([scoreKey, scoreValue]) => {
+                if (scoreValue && typeof scoreValue === 'object') {
+                    resultEntries.push({
+                        round: scoreValue.round,
+                        table: scoreValue.table,
+                        board: scoreValue.board,
+                        rawDiff: scoreValue.rawDiff,
+                        contractLevel: scoreValue.contractLevel,
+                        contractStrain: scoreValue.contractStrain,
+                        declarer: scoreValue.declarer,
+                        doubleStatus: scoreValue.doubleStatus,
+                        vulnerable: scoreValue.vulnerable,
+                        tricksTaken: scoreValue.tricksTaken,
+                        contractDescription: scoreValue.contractDescription,
+                        made: scoreValue.made,
+                        rawScore: scoreValue.rawScore,
+                        score: scoreValue.score,
+                        nsTeam: scoreValue.nsTeam,
+                        ewTeam: scoreValue.ewTeam,
+                        nsImp: scoreValue.nsImp,
+                        ewImp: scoreValue.ewImp,
+                        displayImp: scoreValue.displayImp,
+                        mode: scoreValue.mode || 'cloud'
+                    });
+                }
+            });
+        });
+
+        return resultEntries.sort((a, b) => a.round - b.round || a.table - b.table || a.board - b.board);
+    },
+
+    loadCloudState() {
+        if (!this.cloud.isConnected || !this.cloud.db) {
+            this.cloud.lastError = 'Cannot load cloud state while disconnected.';
+            this.updateCloudStatus();
+            return;
+        }
+
+        const stateError = document.getElementById('cloud-error');
+        if (stateError) stateError.textContent = '';
+
+        const storedAssignments = localStorage.getItem('round_assignments');
+        let localAssignments = null;
+        if (storedAssignments) {
+            try {
+                const parsed = JSON.parse(storedAssignments);
+                if (parsed && typeof parsed === 'object') {
+                    localAssignments = parsed;
+                }
+            } catch (error) {
+                console.warn('Failed to parse stored round assignments', error);
+            }
+        }
+
+        Promise.all([
+            this.cloud.db.ref('tableResults').get(),
+            this.cloud.db.ref('config/boardsPerRound').get(),
+            this.cloud.db.ref('config/roundCount').get(),
+            this.cloud.db.ref('rosters/latest').get()
+        ]).then(([resultsSnapshot, boardsSnapshot, roundCountSnapshot, rosterSnapshot]) => {
+            const data = resultsSnapshot.val();
+            const boardConfigValue = boardsSnapshot.val();
+            const roundCountConfigValue = roundCountSnapshot.val();
+            const rosterValue = rosterSnapshot && rosterSnapshot.val() ? rosterSnapshot.val() : null;
+            const rosterConfigValue = rosterValue && rosterValue.boardsPerRound;
+            const rosterRoundCountValue = rosterValue && rosterValue.roundCount;
+            if (boardConfigValue || rosterConfigValue) {
+                this.setBoardsPerRound(boardConfigValue || rosterConfigValue);
+            }
+            if (roundCountConfigValue || rosterRoundCountValue) {
+                this.setRoundCount(roundCountConfigValue || rosterRoundCountValue);
+            }
+            if (rosterValue && rosterValue.teamPairs) {
+                this.teamPairs = { ...this.teamPairs, ...rosterValue.teamPairs };
+                if (rosterValue.teamAssignments && Array.isArray(rosterValue.teamAssignments.teamA) && Array.isArray(rosterValue.teamAssignments.teamB)) {
+                    this.teamAssignments = this.buildTeamAssignments(rosterValue.teamAssignments.teamA.slice(0, 2));
+                    localStorage.setItem('team_assignments', JSON.stringify(this.teamAssignments));
+                }
+                localStorage.setItem('team_pairs', JSON.stringify(this.teamPairs));
+                this.populateTeamSelectors();
+                this.renderTeamAssignmentDisplay();
+            }
+
+            if (localAssignments && typeof localAssignments === 'object') {
+                this.rounds = localAssignments;
+                localStorage.setItem('round_assignments', JSON.stringify(this.rounds));
+            } else if (rosterValue && rosterValue.rounds && typeof rosterValue.rounds === 'object') {
+                const rosterRounds = { ...rosterValue.rounds };
+                const defaultRounds = this.buildRoundRobinRounds(Object.keys(this.teamPairs), this.roundCount);
+                this.rounds = { ...defaultRounds, ...rosterRounds };
+                localStorage.setItem('round_assignments', JSON.stringify(this.rounds));
+            }
+
+            this.showTeamNames = true;
+            this.entries = this.mergeEntries(this.buildEntriesFromCloudData(data));
+            this.renderBoardResults();
+            this.renderSummaries();
+            this.renderPositionLabels();
+            this.cloud.lastError = '';
+            this.updateCloudStatus();
+        }).catch(error => {
+            console.error('Load cloud state error:', error);
+            this.cloud.lastError = 'Failed to load cloud state: ' + (error.message || error.code);
+            this.updateCloudStatus();
+        });
+    },
+
+    flushPendingWrites() {
+        if (!this.cloud.isConnected || !this.cloud.db) return;
+        while (this.cloud.pendingWrites.length) {
+            const entry = this.cloud.pendingWrites.shift();
+            this.writeBoardResultToCloud(entry);
+        }
+        this.updateCloudStatus();
+    },
+
+    deleteAllDbData() {
+        if (!this.cloud.db || !this.cloud.isConnected) {
+            this.cloud.lastError = 'Not connected: please connect to Firebase before deleting data.';
+            this.updateCloudStatus();
+            return alert('Please connect to Firebase first (Connect button in Cloud Sync).');
+        }
+
+        const confirmed = confirm('This will permanently delete all cloud data for results, roster, and board configuration. Continue?');
+        if (!confirmed) return;
+
+        this.cloud.db.ref().remove().then(() => {
+            this.entries = [];
+            this.teamPairs = {};
+            this.roundCount = 3;
+            localStorage.setItem('round_count', String(this.roundCount));
+            this.rounds = this.buildRoundRobinRounds();
+            this.updateRoundOptions();
+            this.renderBoardResults();
+            this.renderSummaries();
+            this.renderPositionLabels();
+            this.renderPairSchedule();
+            this.renderAssignedPositions();
+            this.cloud.lastError = '';
+            this.updateCloudStatus();
+            alert('All database data was deleted successfully.');
+        }).catch(error => {
+            console.error('Delete DB data error:', error);
+            this.cloud.lastError = 'Failed to delete database data: ' + (error.message || error.code);
+            this.updateCloudStatus();
+            alert('Failed to delete database data: ' + (error.message || error.code));
+        });
+    },
+
+    writeBoardResultToCloud(entry) {
+        const tableKey = `table${entry.table}`;
+        const scoreKey = `round${entry.round}_board${entry.board}`;
+        const safeDbUrl = (this.cloud.databaseUrl || `https://${this.cloud.projectId}-default-rtdb.firebaseio.com`).replace(/\/$/, '');
+        const scorePayload = {
+            round: entry.round,
+            table: entry.table,
+            board: entry.board,
+            rawDiff: entry.rawDiff,
+            contractLevel: entry.contractLevel,
+            contractStrain: entry.contractStrain,
+            declarer: entry.declarer,
+            doubleStatus: entry.doubleStatus,
+            vulnerable: entry.vulnerable,
+            tricksTaken: entry.tricksTaken,
+            contractDescription: entry.contractDescription,
+            made: entry.made,
+            rawScore: entry.rawScore,
+            score: entry.score,
+            nsTeam: entry.nsTeam,
+            ewTeam: entry.ewTeam,
+            nsImp: entry.nsImp,
+            ewImp: entry.ewImp,
+            displayImp: entry.displayImp,
+            mode: entry.mode,
+            timestamp: Date.now()
+        };
+        const metaPayload = {
+            lastUpdated: Date.now(),
+            nsTeam: entry.nsTeam,
+            ewTeam: entry.ewTeam,
+        };
+
+        const requestJson = (url, method, payload) => {
+            return fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`Firebase request failed (${response.status}): ${text || response.statusText}`);
+                    });
+                }
+                return response.json().catch(() => ({}));
+            });
+        };
+
+        const writeViaRest = () => {
+            const authPromise = this.cloud.auth && this.cloud.auth.currentUser
+                ? this.cloud.auth.currentUser.getIdToken().then(token => token ? `?auth=${encodeURIComponent(token)}` : '').catch(() => '')
+                : Promise.resolve('');
+
+            return authPromise.then(authSuffix => {
+                const scoreUrl = `${safeDbUrl}/tableResults/${tableKey}/scores/${scoreKey}.json${authSuffix}`;
+                const metaUrl = `${safeDbUrl}/tableResults/${tableKey}/meta.json${authSuffix}`;
+                return Promise.all([
+                    requestJson(scoreUrl, 'PUT', scorePayload),
+                    requestJson(metaUrl, 'PATCH', metaPayload)
+                ]);
+            });
+        };
+
+        writeViaRest().then(() => {
+            this.cloud.lastError = '';
+            this.cloud.isConnected = true;
+            this.updateCloudStatus();
+        }).catch(error => {
+            console.error('Write error:', error);
+            this.queueBoardResult(entry);
+            this.cloud.lastError = 'Failed to sync score to Firebase: ' + (error.message || error.code);
+            this.cloud.isConnected = false;
+            this.updateCloudStatus();
+        });
+    },
+
+    handleCsvUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => this.importPairCsv(e.target.result);
+        reader.readAsText(file);
+    },
+
+    importPairCsv(text) {
+        const rows = text.split(/\r?\n/).map(line => line.trim()).filter(line => line.length > 0);
+        if (!rows.length) return alert('CSV is empty.');
+
+        const parsed = rows.map(row => row.split(/[,;]+/).map(cell => cell.trim()).filter(cell => cell.length > 0));
+        const pairs = { P1: '', P2: '', P3: '', P4: '' };
+        const pairIds = ['P1', 'P2', 'P3', 'P4'];
+
+        const buildPairLabel = (cols) => {
+            const values = cols.filter(Boolean);
+            if (!values.length) return '';
+            const names = values.length >= 3
+                ? values.slice(1)
+                : values;
+            const trimmedNames = names.map(name => name.trim()).filter(Boolean);
+            if (trimmedNames.length >= 2) {
+                return trimmedNames.slice(0, 2).join(' - ');
+            }
+            return trimmedNames[0] || '';
+        };
+
+        const isHeaderRow = (cols) => ['team', 'pair', 'player'].includes(String(cols[0] || '').trim().toLowerCase());
+
+        if (parsed.length >= 4 && parsed.every(cols => cols.length >= 2 && cols.length <= 3)) {
+            parsed.slice(0, 4).forEach((cols, index) => {
+                if (isHeaderRow(cols)) return;
+                pairs[pairIds[index]] = buildPairLabel(cols);
+            });
+        } else if (parsed.length === 8 && parsed.every(cols => cols.length === 1)) {
+            for (let i = 0; i < 4; i++) {
+                const first = parsed[i * 2] && parsed[i * 2][0] ? parsed[i * 2][0] : '';
+                const second = parsed[i * 2 + 1] && parsed[i * 2 + 1][0] ? parsed[i * 2 + 1][0] : '';
+                pairs[pairIds[i]] = [first, second].filter(Boolean).join(' - ');
+            }
+        } else {
+            parsed.forEach((cols, index) => {
+                if (!cols.length || isHeaderRow(cols)) return;
+                if (pairs[pairIds[index]]) {
+                    pairs[pairIds[index]] = buildPairLabel(cols);
+                }
+            });
+        }
+
+        if (!pairs.P1 || !pairs.P2 || !pairs.P3 || !pairs.P4) {
+            return alert('CSV parse failed. Expected 4 pairs of players, for example 4 rows with two names each.');
+        }
+
+        this.teamPairs = pairs;
+        this.rounds = this.buildRoundRobinRounds(Object.keys(pairs));
+        localStorage.setItem('team_pairs', JSON.stringify(this.teamPairs));
+        this.populateTeamSelectors();
+        this.renderTeamAssignmentDisplay();
+        this.renderPositionLabels();
+        this.renderPairSchedule();
+        this.renderAssignedPositions();
+        this.lastImportedAt = Date.now();
+        alert('Pair names imported successfully.');
+        this.uploadRosterToCloud();
+    },
+
+    uploadRosterToCloud() {
+        if (!this.cloud.db || !this.cloud.isConnected) {
+            this.cloud.lastError = 'Not connected: please connect to Firebase before uploading roster.';
+            this.updateCloudStatus();
+            return alert('Please connect to Firebase first (Connect button in Cloud Sync).');
+        }
+
+        if (!this.teamPairs || Object.keys(this.teamPairs).length === 0) {
+            return alert('No roster loaded to upload. Import a CSV first.');
+        }
+
+        // Build roster payload
+        const roster = {
+            teamPairs: this.teamPairs,
+            teamAssignments: this.teamAssignments,
+            rounds: this.rounds,
+            boardsPerRound: this.boardsPerRound,
+                roundCount: this.roundCount,
+            uploadedAt: Date.now(),
+            uploadedBy: (this.cloud.auth && this.cloud.auth.currentUser && this.cloud.auth.currentUser.uid) || 'unknown'
+        };
+
+        // Write a top-level roster node and also populate per-table metadata
+        const rosterRef = this.cloud.db.ref('rosters/latest');
+        rosterRef.set(roster).then(() => {
+            // populate table nodes
+            const updates = {
+                'config/boardsPerRound': this.boardsPerRound,
+                'config/roundCount': this.roundCount,
+                'config/updatedAt': Date.now()
+            };
+            Object.entries(this.rounds).forEach(([round, tables]) => {
+                Object.entries(tables).forEach(([tableKey, position]) => {
+                    const tableNum = parseInt(tableKey.replace('table', ''), 10);
+                    const path = `tables/table${tableNum}/positions/round${round}`;
+                    updates[path] = {
+                        round: parseInt(round, 10),
+                        table: tableNum,
+                        nsTeamId: position.ns,
+                        ewTeamId: position.ew,
+                        nsTeamName: this.teamPairs[position.ns] || position.ns,
+                        ewTeamName: this.teamPairs[position.ew] || position.ew,
+                        uploadedAt: roster.uploadedAt
+                    };
+                });
+            });
+
+            return this.cloud.db.ref().update(updates);
+        }).then(() => {
+            alert('Roster uploaded to Firebase successfully.');
+            this.cloud.lastError = '';
+            this.updateCloudStatus();
+        }).catch(error => {
+            console.error('Roster upload error:', error);
+            this.cloud.lastError = 'Roster upload failed: ' + (error.message || error.code);
+            this.updateCloudStatus();
+            alert('Roster upload failed: ' + (error.message || error.code));
+        });
+    },
+
+    togglePairSchedule() {
+        const container = document.getElementById('pair-schedule-container');
+        const button = document.getElementById('pair-schedule-toggle');
+        if (!container || !button) return;
+
+        const isHidden = container.style.display === 'none';
+        if (isHidden) {
+            this.renderPairSchedule();
+            container.style.display = 'block';
+            button.textContent = 'Hide Pair Schedule';
+        } else {
+            container.style.display = 'none';
+            button.textContent = 'Show Pair Schedule';
+        }
+    },
+
+    renderPairSchedule() {
+        const container = document.getElementById('pair-schedule-container');
+        const rows = [];
+        Object.entries(this.rounds).forEach(([round, tables]) => {
+            Object.entries(tables).forEach(([tableKey, position]) => {
+                const table = parseInt(tableKey.replace('table', ''), 10);
+                rows.push({
+                    round,
+                    table,
+                    ns: this.getTeamDisplayName(position.ns),
+                    ew: this.getTeamDisplayName(position.ew)
+                });
+            });
+        });
+
+        let html = '<div style="overflow-x:auto;"><table><thead><tr><th>Round</th><th>Table</th><th>Matchup</th></tr></thead><tbody>';
+        rows.forEach(row => {
+            const matchup = `${row.ns} vs ${row.ew}`;
+            html += `<tr><td>${row.round}</td><td>${row.table}</td><td>${matchup}</td></tr>`;
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+        this.renderAssignedPositions();
+    },
+
+    renderAssignedPositions() {
+        const body = document.getElementById('assigned-positions-body');
+        if (!body) return;
+
+        const rows = [];
+        Object.entries(this.rounds).forEach(([round, tables]) => {
+            Object.entries(tables).forEach(([tableKey, position]) => {
+                const table = parseInt(tableKey.replace('table', ''), 10);
+                rows.push({
+                    round,
+                    table,
+                    ns: this.getTeamDisplayName(position.ns),
+                    ew: this.getTeamDisplayName(position.ew)
+                });
+            });
+        });
+
+        body.innerHTML = rows.map(row => `
+            <tr>
+                <td>${row.round}</td>
+                <td>${row.table}</td>
+                <td>${row.ns}</td>
+                <td>${row.ew}</td>
+                <td><button class="btn-secondary" onclick="app.swapNSEWForTable('${row.round}', ${row.table})">Swap NS/EW</button></td>
+            </tr>
+        `).join('');
+    },
+
+    swapNSEWForTable(round, table) {
+        const roundNum = String(round);
+        const tableKey = `table${Number(table)}`;
+        const position = this.rounds[roundNum] && this.rounds[roundNum][tableKey];
+        if (!position) {
+            alert('Table assignment not found.');
+            return;
+        }
+
+        const temp = position.ns;
+        position.ns = position.ew;
+        position.ew = temp;
+
+        this.entries.forEach(entry => {
+            if (Number(entry.round) === Number(roundNum) && Number(entry.table) === Number(table)) {
+                const tempTeam = entry.nsTeam;
+                entry.nsTeam = entry.ewTeam;
+                entry.ewTeam = tempTeam;
+
+                if (entry.score != null) {
+                    entry.score = -entry.score;
+                }
+                if (entry.nsImp != null) {
+                    entry.nsImp = -entry.nsImp;
+                }
+                if (entry.ewImp != null) {
+                    entry.ewImp = -entry.ewImp;
+                }
+
+                if (entry.nsPairName != null || entry.ewPairName != null) {
+                    const tempName = entry.nsPairName;
+                    entry.nsPairName = entry.ewPairName;
+                    entry.ewPairName = tempName;
+                }
+            }
+        });
+
+        localStorage.setItem('round_assignments', JSON.stringify(this.rounds));
+
+        this.renderAssignedPositions();
+        this.renderPositionLabels();
+        this.renderPairSchedule();
+        this.renderBoardResults();
+        this.renderSummaries();
+        this.updateTableBoardDetails();
+
+        if (this.cloud.db && this.cloud.isConnected) {
+            this.uploadRosterToCloud();
+        }
+
+        alert(`NS and EW pairs swapped for Round ${roundNum}, Table ${table}.`);
+    },
+
+    swapNSEWForRound(round) {
+        const roundNum = String(round);
+        if (!this.rounds[roundNum]) {
+            alert('Round not found.');
+            return;
+        }
+
+        // Swap NS and EW for all tables in this round
+        Object.entries(this.rounds[roundNum]).forEach(([tableKey, position]) => {
+            const temp = position.ns;
+            position.ns = position.ew;
+            position.ew = temp;
+        });
+
+        this.entries.forEach(entry => {
+            if (Number(entry.round) === Number(roundNum)) {
+                const tempTeam = entry.nsTeam;
+                entry.nsTeam = entry.ewTeam;
+                entry.ewTeam = tempTeam;
+
+                if (entry.score != null) {
+                    entry.score = -entry.score;
+                }
+                if (entry.nsImp != null) {
+                    entry.nsImp = -entry.nsImp;
+                }
+                if (entry.ewImp != null) {
+                    entry.ewImp = -entry.ewImp;
+                }
+
+                if (entry.nsPairName != null || entry.ewPairName != null) {
+                    const tempName = entry.nsPairName;
+                    entry.nsPairName = entry.ewPairName;
+                    entry.ewPairName = tempName;
+                }
+            }
+        });
+
+        // Save to localStorage
+        localStorage.setItem('team_pairs', JSON.stringify(this.teamPairs));
+        localStorage.setItem('round_assignments', JSON.stringify(this.rounds));
+
+        // Refresh all affected displays
+        this.renderAssignedPositions();
+        this.renderPositionLabels();
+        this.renderPairSchedule();
+        this.renderBoardResults();
+        this.renderSummaries();
+        this.updateTableBoardDetails();
+
+        // Upload to Firebase if connected
+        if (this.cloud.db && this.cloud.isConnected) {
+            this.uploadRosterToCloud();
+        }
+
+        alert(`NS and EW pairs swapped for Round ${roundNum}.`);
+    },
+
+    addBoardResult() {
+        const round = parseInt(document.getElementById('round-select').value, 10);
+        const table = parseInt(document.getElementById('table-select').value, 10);
+        const boardInputId = this.currentRole === 'table' ? 'table-board-number' : 'director-board-number';
+        const board = parseInt(document.getElementById(boardInputId).value, 10);
+        const position = this.rounds[round][`table${table}`];
+
+        if (!board || !position) {
+            return alert('Please select a valid round, table, and board number.');
+        }
+
+        let row;
+        if (this.currentRole === 'table') {
+            const selectedBid = document.getElementById('table-selected-bid').value;
+            const declarer = document.getElementById('table-declarer').value;
+            const doubleStatus = document.getElementById('table-double-status').value;
+            const boardDetails = this.getSelectedTableBoardDetails();
+            const vulnerable = this.isVulnerableForDeclarer(boardDetails.vulnerability, declarer);
+            const tricksTaken = parseInt(document.getElementById('table-tricks-taken').value, 10);
+
+            if (selectedBid === 'PASS') {
+                const ewTeamName = this.getTeamDisplayName(position.ew);
+                const confirmation = confirm(`Confirm with EW team ${ewTeamName}: Everyone passed. Submit this as a passed-out board?`);
+                if (!confirmation) {
+                    return;
+                }
+
+                row = {
+                    round,
+                    table,
+                    board,
+                    contractLevel: 0,
+                    contractStrain: 'pass',
+                    declarer: '',
+                    doubleStatus: 'undoubled',
+                    vulnerable,
+                    tricksTaken: 0,
+                    contractDescription: 'Pass',
+                    made: false,
+                    rawScore: 0,
+                    score: 0,
+                    nsTeam: position.ns,
+                    ewTeam: position.ew,
+                    nsImp: 0,
+                    ewImp: 0,
+                    displayImp: 0,
+                    passedOut: true,
+                    mode: this.currentRole
+                };
+            } else {
+                if (!selectedBid || isNaN(tricksTaken) || tricksTaken < 0 || tricksTaken > 13) {
+                    return alert('Please select a bid and enter a valid number of tricks taken.');
+                }
+
+                const { level, strain } = this.parseBid(selectedBid);
+                const contractScore = this.calculateContractScore(level, strain, doubleStatus, vulnerable, tricksTaken);
+                const declarerTeam = ['North', 'South'].includes(declarer) ? 'NS' : 'EW';
+                const contractDescription = `${level}${strain === 'nt' ? 'NT' : strain.charAt(0).toUpperCase() + strain.slice(1)} ${doubleStatus === 'doubled' ? 'x' : doubleStatus === 'redoubled' ? 'xx' : ''}`.trim();
+                const nsPoints = declarerTeam === 'NS' ? contractScore.score : -contractScore.score;
+                const imp = this.calculateImp(Math.abs(nsPoints));
+
+                const ewTeamName = this.getTeamDisplayName(position.ew);
+                const confirmation = confirm(`Confirm with EW team ${ewTeamName}: ${contractDescription} by ${declarer} ${contractScore.made ? 'made' : 'down'} (${tricksTaken} tricks) for ${nsPoints} IMP${Math.abs(nsPoints) !== 0 ? '' : ''}. Submit?`);
+                if (!confirmation) {
+                    return;
+                }
+
+                row = {
+                    round,
+                    table,
+                    board,
+                    contractLevel: level,
+                    contractStrain: strain,
+                    declarer,
+                    doubleStatus,
+                    vulnerable,
+                    tricksTaken,
+                    contractDescription,
+                    made: contractScore.made,
+                    rawScore: contractScore.score,
+                    score: nsPoints,
+                    nsTeam: position.ns,
+                    ewTeam: position.ew,
+                    nsImp: Math.sign(nsPoints) * imp,
+                    ewImp: -Math.sign(nsPoints) * imp,
+                    displayImp: imp,
+                    mode: this.currentRole
+                };
+            }
+        } else {
+            const scoreDiffEl = document.getElementById('score-diff');
+            const diff = scoreDiffEl ? parseInt(scoreDiffEl.value, 10) : NaN;
+            if (isNaN(diff)) {
+                return alert('Please enter a valid score difference.');
+            }
+
+            const imp = this.calculateImp(Math.abs(diff));
+            const sign = Math.sign(diff);
+            row = {
+                round,
+                table,
+                board,
+                rawDiff: diff,
+                score: diff,
+                nsTeam: position.ns,
+                ewTeam: position.ew,
+                nsImp: sign * imp,
+                ewImp: -sign * imp,
+                displayImp: imp,
+                mode: this.currentRole
+            };
+        }
+
+        this.entries.push(row);
+        this.entries.sort((a, b) => a.round - b.round || a.table - b.table || a.board - b.board);
+        this.renderBoardResults();
+        this.renderSummaries();
+        this.writeBoardResultToCloud(row);
+        document.getElementById(boardInputId).value = board + 1;
+
+        if (this.currentRole === 'director' && document.getElementById('score-diff')) {
+            document.getElementById('score-diff').value = '';
+        }
+        if (this.currentRole === 'table') {
+            document.getElementById('table-tricks-taken').value = 0;
+            document.getElementById('table-double-status').value = 'undoubled';
+            document.getElementById('table-vulnerable').value = 'false';
+            document.getElementById('table-selected-bid').value = '';
+            document.getElementById('table-bid-picker-btn').textContent = 'Select bid';
+            this.updateTableBoardDetails();
+            this.updateTableScorePreview();
+        }
+    },
+
+    calculateImp(points) {
+        const thresholds = [10, 40, 80, 120, 160, 210, 260, 310, 360, 420, 490, 590, 740, 890, 1090, 1290, 1490, 1740, 1990, 2240];
+        const impValues = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+        for (let i = 0; i < thresholds.length; i++) {
+            if (points <= thresholds[i]) return impValues[i];
+        }
+        return impValues[impValues.length - 1] + 1;
+    },
+
+    escapeCsvValue(value) {
+        const stringValue = value == null ? '' : String(value);
+        return /[",\n]/.test(stringValue) ? `"${stringValue.replace(/"/g, '""')}"` : stringValue;
+    },
+
+    exportGameScoreCsv() {
+        const rows = this.entries.filter(entry => entry && (entry.contractDescription || entry.tricksTaken != null || entry.mode === 'table')).map(entry => ({
+            round: entry.round || '',
+            table: entry.table || '',
+            board: entry.board || '',
+            nsPairName: this.getTeamDisplayName(entry.nsTeam),
+            ewPairName: this.getTeamDisplayName(entry.ewTeam),
+            bid: entry.contractDescription || '',
+            teamBidding: entry.declarer || '',
+            doubleStatus: entry.doubleStatus || 'undoubled',
+            vulnerable: entry.vulnerable ? 'Yes' : 'No',
+            tricksTaken: entry.tricksTaken != null ? entry.tricksTaken : ''
+        }));
+
+        const header = ['round', 'table', 'board', 'nsPairName', 'ewPairName', 'bid', 'teamBidding', 'doubleStatus', 'vulnerable', 'tricksTaken'];
+        const csvContent = [header.join(','), ...rows.map(row => header.map(key => this.escapeCsvValue(row[key])).join(','))].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `bridge-game-scores-${Date.now()}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    },
+
+    triggerCsvImport() {
+        const input = document.getElementById('game-score-csv-input');
+        if (input) input.click();
+    },
+
+    parseCsvLine(line) {
+        const values = [];
+        let current = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < line.length; i += 1) {
+            const char = line[i];
+            if (char === '"') {
+                if (inQuotes && line[i + 1] === '"') {
+                    current += '"';
+                    i += 1;
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (char === ',' && !inQuotes) {
+                values.push(current);
+                current = '';
+            } else {
+                current += char;
+            }
+        }
+
+        values.push(current);
+        return values;
+    },
+
+    importCsvFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            const text = reader.result || '';
+            const rows = text.split(/\r?\n/).filter(Boolean);
+            if (!rows.length) {
+                alert('The selected CSV file is empty.');
+                return;
+            }
+
+            const firstRow = this.parseCsvLine(rows[0]).map(value => value.trim());
+            const header = firstRow.map(value => value.trim().toLowerCase());
+            const hasHeaderLikeValues = header.some(value => /round|table|board|bid|contract|tricks|declarer|vulnerable|pair|team|score|name/i.test(value));
+            const dataRows = hasHeaderLikeValues ? rows.slice(1) : rows;
+            const importedEntries = [];
+
+            dataRows.forEach((line) => {
+                const values = this.parseCsvLine(line);
+                const record = {};
+                header.forEach((key, index) => {
+                    record[key] = values[index] != null ? values[index].trim() : '';
+                });
+
+                const round = parseInt(record.round, 10);
+                const table = parseInt(record.table, 10);
+                const board = parseInt(record.board, 10);
+                if (!round || !table || !board) return;
+
+                const position = this.rounds[round] && this.rounds[round][`table${table}`];
+                if (!position) return;
+
+                const rawContractValue = record.bid || record.contractbid || record.contract || record.contractdescription || record.details || record.description || '';
+                const declarerValue = String(record.teambidding || record.declarer || record.bidder || record.biddingteam || 'North').trim();
+                const declarer = ['n', 'north'].includes(declarerValue.toLowerCase()) ? 'North' : ['s', 'south'].includes(declarerValue.toLowerCase()) ? 'South' : ['e', 'east'].includes(declarerValue.toLowerCase()) ? 'East' : ['w', 'west'].includes(declarerValue.toLowerCase()) ? 'West' : declarerValue || 'North';
+                const doubleValue = String(record.doublestatus || record.double || record.doublestatus || record.dbl || record.double_state || 'undoubled').trim().toLowerCase();
+                const normalizedDouble = doubleValue.replace(/[^a-z]/g, '');
+                const fallbackDoubleStatus = normalizedDouble === 'xx' || normalizedDouble === 'redouble' || normalizedDouble === 'redoubled' || normalizedDouble === 'redoubledx' ? 'redoubled' : normalizedDouble === 'x' || normalizedDouble === 'double' || normalizedDouble === 'doubled' || normalizedDouble === 'dbl' ? 'doubled' : 'undoubled';
+                const vulnerable = /^(yes|true|1|y|vul|vulnerable)$/i.test(String(record.vulnerable || record.vul || record.vulnerability || '').trim());
+                const tricksTaken = parseInt(record.trickstaken || record.tricksmade || record.tricks || record.tricks_taken || record.tricksmade || '0', 10);
+                const nsPairName = (record.nspairname || record.nsname || record.ns_pair_name || record.ns_pair || record.nsteamname || record.nsteam || '').trim();
+                const ewPairName = (record.ewpairname || record.ewname || record.ew_pair_name || record.ew_pair || record.ewteamname || record.ewteam || '').trim();
+
+                if (!rawContractValue || Number.isNaN(tricksTaken)) return;
+
+                const parsedBid = this.parseBid(rawContractValue);
+                const { level, strain } = parsedBid;
+                const doubleStatus = parsedBid.doubleStatus !== 'undoubled' ? parsedBid.doubleStatus : fallbackDoubleStatus;
+                const contractScore = this.calculateContractScore(level, strain, doubleStatus, vulnerable, tricksTaken);
+                const declarerTeam = ['North', 'South'].includes(declarer) ? 'NS' : 'EW';
+                const contractDescription = `${level}${strain === 'nt' ? 'NT' : strain.charAt(0).toUpperCase() + strain.slice(1)} ${doubleStatus === 'doubled' ? 'x' : doubleStatus === 'redoubled' ? 'xx' : ''}`.trim();
+                const nsPoints = declarerTeam === 'NS' ? contractScore.score : -contractScore.score;
+                const imp = this.calculateImp(Math.abs(nsPoints));
+
+                if (nsPairName) this.teamPairs[position.ns] = nsPairName;
+                if (ewPairName) this.teamPairs[position.ew] = ewPairName;
+                localStorage.setItem('team_pairs', JSON.stringify(this.teamPairs));
+
+                importedEntries.push({
+                    round,
+                    table,
+                    board,
+                    contractLevel: level,
+                    contractStrain: strain,
+                    declarer,
+                    doubleStatus,
+                    vulnerable,
+                    tricksTaken,
+                    contractDescription,
+                    made: contractScore.made,
+                    rawScore: contractScore.score,
+                    score: nsPoints,
+                    nsTeam: position.ns,
+                    ewTeam: position.ew,
+                    nsPairName,
+                    ewPairName,
+                    nsImp: Math.sign(nsPoints) * imp,
+                    ewImp: -Math.sign(nsPoints) * imp,
+                    displayImp: imp,
+                    mode: 'table'
+                });
+            });
+
+            if (!importedEntries.length) {
+                alert('No valid game score rows were found in the CSV.');
+                return;
+            }
+
+            this.entries = this.mergeEntries(importedEntries);
+            this.renderBoardResults();
+            this.renderSummaries();
+            importedEntries.forEach(entry => this.writeBoardResultToCloud(entry));
+            alert(`Imported ${importedEntries.length} game score row${importedEntries.length === 1 ? '' : 's'} into the database.`);
+            event.target.value = '';
+        };
+
+        reader.readAsText(file);
+    },
+
+    toggleBidPicker() {
+        const picker = document.getElementById('table-bid-picker');
+        if (picker) {
+            picker.style.display = picker.style.display === 'flex' ? 'none' : 'flex';
+        }
+    },
+
+    closeBidPicker() {
+        const picker = document.getElementById('table-bid-picker');
+        if (picker) {
+            picker.style.display = 'none';
+        }
+    },
+
+    clearSelectedBid() {
+        const selected = document.getElementById('table-selected-bid');
+        const button = document.getElementById('table-bid-picker-btn');
+        if (selected) selected.value = '';
+        if (button) button.textContent = 'Select bid';
+        this.updateTableScorePreview();
+    },
+
+    selectBid(bid) {
+        const selected = document.getElementById('table-selected-bid');
+        const button = document.getElementById('table-bid-picker-btn');
+        const picker = document.getElementById('table-bid-picker');
+        if (selected) selected.value = bid;
+        if (button) button.textContent = `Bid: ${bid}`;
+        if (picker) picker.style.display = 'none';
+        this.updateTableScorePreview();
+    },
+
+    updateTableScorePreview() {
+        const preview = document.getElementById('table-score-preview');
+        if (!preview) return;
+
+        const selectedBid = document.getElementById('table-selected-bid').value;
+        const declarer = document.getElementById('table-declarer').value;
+        const doubleStatus = document.getElementById('table-double-status').value;
+        const boardDetails = this.getSelectedTableBoardDetails();
+        const vulnerable = this.isVulnerableForDeclarer(boardDetails.vulnerability, declarer);
+        const tricksTaken = parseInt(document.getElementById('table-tricks-taken').value, 10);
+
+        if (selectedBid === 'PASS') {
+            preview.textContent = 'Preview: Everyone passed — no score is recorded for this board.';
+            return;
+        }
+
+        if (!selectedBid || isNaN(tricksTaken) || tricksTaken < 0 || tricksTaken > 13) {
+            preview.textContent = 'Select a bid to preview the calculated score.';
+            return;
+        }
+
+        const { level, strain } = this.parseBid(selectedBid);
+        const result = this.calculateContractScore(level, strain, doubleStatus, vulnerable, tricksTaken);
+        const declarerTeam = ['North', 'South'].includes(declarer) ? 'NS' : 'EW';
+        const nsPoints = declarerTeam === 'NS' ? result.score : -result.score;
+        const contractDescription = `${level}${strain === 'nt' ? 'NT' : strain.charAt(0).toUpperCase() + strain.slice(1)} ${doubleStatus === 'doubled' ? 'x' : doubleStatus === 'redoubled' ? 'xx' : ''}`.trim();
+        preview.textContent = `Preview: ${contractDescription} by ${declarer} (${tricksTaken} tricks, ${vulnerable ? 'vulnerable' : 'not vulnerable'}) → ${nsPoints >= 0 ? '+' : ''}${nsPoints} for NS / ${nsPoints <= 0 ? '+' : ''}${Math.abs(nsPoints)} for EW`;
+    },
+
+    parseBid(bid) {
+        const normalized = String(bid || '').trim();
+        if (!normalized) {
+            return { level: 1, strain: 'clubs', doubleStatus: 'undoubled' };
+        }
+
+        if (/^PASS$/i.test(normalized)) {
+            return { level: 0, strain: 'pass', doubleStatus: 'undoubled', passedOut: true };
+        }
+
+        const compact = normalized.replace(/\s+/g, '').toUpperCase();
+        const directMatch = compact.match(/^(\d+)(CLUBS|DIAMONDS|HEARTS|SPADES|NT|C|D|H|S)(X|XX)?$/i);
+        if (directMatch) {
+            const level = parseInt(directMatch[1], 10);
+            const strainToken = directMatch[2].toUpperCase();
+            const doubleStatus = directMatch[3] === 'XX' ? 'redoubled' : directMatch[3] === 'X' ? 'doubled' : 'undoubled';
+            const strain = strainToken === 'NT' ? 'nt' : strainToken === 'C' || strainToken === 'CLUBS' ? 'clubs' : strainToken === 'D' || strainToken === 'DIAMONDS' ? 'diamonds' : strainToken === 'H' || strainToken === 'HEARTS' ? 'hearts' : 'spades';
+            return { level, strain, doubleStatus };
+        }
+
+        const fallbackMatch = compact.match(/(\d+)(CLUBS|DIAMONDS|HEARTS|SPADES|NT|C|D|H|S)(X|XX)?/i);
+        if (fallbackMatch) {
+            const level = parseInt(fallbackMatch[1], 10);
+            const strainToken = fallbackMatch[2].toUpperCase();
+            const doubleStatus = fallbackMatch[3] === 'XX' ? 'redoubled' : fallbackMatch[3] === 'X' ? 'doubled' : 'undoubled';
+            const strain = strainToken === 'NT' ? 'nt' : strainToken === 'C' || strainToken === 'CLUBS' ? 'clubs' : strainToken === 'D' || strainToken === 'DIAMONDS' ? 'diamonds' : strainToken === 'H' || strainToken === 'HEARTS' ? 'hearts' : 'spades';
+            return { level, strain, doubleStatus };
+        }
+
+        return { level: 1, strain: 'clubs', doubleStatus: 'undoubled' };
+    },
+
+    calculateContractScore(level, strain, doubleState, vulnerable, tricksTaken) {
+        const book = 6;
+        const required = book + level;
+        const made = tricksTaken >= required;
+        const isNT = strain === 'nt';
+        const suitValue = strain === 'clubs' || strain === 'diamonds' ? 20 : 30;
+        const contractTrickPoints = isNT ? (level === 1 ? 40 : 40 + 30 * (level - 1)) : level * suitValue;
+        const multiplier = doubleState === 'doubled' ? 2 : doubleState === 'redoubled' ? 4 : 1;
+        let score = 0;
+
+        if (made) {
+            score += contractTrickPoints * multiplier;
+            const overtricks = tricksTaken - required;
+            const overtrickValue = isNT ? 30 : suitValue;
+
+            if (doubleState === 'undoubled') {
+                score += overtricks * overtrickValue;
+            } else if (doubleState === 'doubled') {
+                score += overtricks * (vulnerable ? 200 : 100);
+                score += 50;
+            } else {
+                score += overtricks * (vulnerable ? 400 : 200);
+                score += 100;
+            }
+
+            if (contractTrickPoints * multiplier >= 100) {
+                score += vulnerable ? 500 : 300;
+            } else {
+                score += 50;
+            }
+
+            if (level === 6) {
+                score += vulnerable ? 750 : 500;
+            } else if (level === 7) {
+                score += vulnerable ? 1500 : 1000;
+            }
+        } else {
+            const undertricks = required - tricksTaken;
+            if (doubleState === 'undoubled') {
+                score -= undertricks * (vulnerable ? 100 : 50);
+            } else if (doubleState === 'doubled') {
+                const firstPenalty = vulnerable ? 200 : 100;
+                const nextTwoPenalty = vulnerable ? 300 : 200;
+                const laterPenalty = vulnerable ? 300 : 300;
+                score -= firstPenalty + Math.min(undertricks - 1, 2) * nextTwoPenalty + Math.max(undertricks - 3, 0) * laterPenalty;
+            } else {
+                const firstPenalty = vulnerable ? 400 : 200;
+                const nextTwoPenalty = vulnerable ? 600 : 400;
+                const laterPenalty = vulnerable ? 600 : 600;
+                score -= firstPenalty + Math.min(undertricks - 1, 2) * nextTwoPenalty + Math.max(undertricks - 3, 0) * laterPenalty;
+            }
+        }
+
+        return {
+            score,
+            made,
+            required,
+            tricksTaken
+        };
+    },
+
+    renderBoardResults() {
+        const container = document.getElementById('board-results-container');
+        if (this.entries.length === 0) {
+            container.innerHTML = '<p class="meta">No board results recorded yet.</p>';
+            return;
+        }
+
+        let html = '<div style="overflow-x:auto;"><table><thead><tr><th>Round</th><th>Table</th><th>Real Board</th><th>NS Team</th><th>EW Team</th><th>Contract</th><th>Declarer</th><th>Double</th><th>Vul</th><th>Tricks</th><th>Raw Score</th><th>NS Score</th><th>EW Score</th></tr></thead><tbody>';
+        const pairCumulative = {};
+        this.entries.forEach(entry => {
+            const rawScoreValue = entry.rawScore != null ? entry.rawScore : (entry.score != null ? entry.score : entry.rawDiff);
+            const scoreValue = entry.score != null ? entry.score : entry.rawDiff;
+            const nsScoreValue = scoreValue != null ? scoreValue : 0;
+            const ewScoreValue = scoreValue != null ? -scoreValue : 0;
+            const nsTeamKey = this.getSeatTeamCode(entry.nsTeam);
+            const ewTeamKey = this.getSeatTeamCode(entry.ewTeam);
+            const nsRunningTotal = (pairCumulative[nsTeamKey] || 0) + nsScoreValue;
+            const ewRunningTotal = (pairCumulative[ewTeamKey] || 0) + ewScoreValue;
+            pairCumulative[nsTeamKey] = nsRunningTotal;
+            pairCumulative[ewTeamKey] = ewRunningTotal;
+            const nsDisplay = this.getTeamDisplayName(entry.nsTeam);
+            const ewDisplay = this.getTeamDisplayName(entry.ewTeam);
+            const realBoard = this.getRealBoardNumber(entry.round, entry.board);
+            html += `<tr>
+                <td>${entry.round}</td>
+                <td>${entry.table}</td>
+                <td>${realBoard}</td>
+                <td>${nsDisplay}</td>
+                <td>${ewDisplay}</td>
+                <td>${entry.contractDescription || (entry.rawDiff != null ? entry.rawDiff : '')}</td>
+                <td>${entry.declarer || ''}</td>
+                <td>${entry.doubleStatus || ''}</td>
+                <td>${entry.vulnerable ? 'Yes' : (entry.vulnerable === false ? 'No' : '')}</td>
+                <td>${entry.tricksTaken != null ? entry.tricksTaken : ''}</td>
+                <td>${rawScoreValue != null ? rawScoreValue : ''}</td>
+                <td class="${entry.nsImp >= 0 ? 'imp-positive' : 'imp-negative'}">${nsScoreValue} (${nsRunningTotal})</td>
+                <td class="${entry.ewImp >= 0 ? 'imp-positive' : 'imp-negative'}">${ewScoreValue} (${ewRunningTotal})</td>
+            </tr>`;
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+    },
+
+
+
+    renderSummaries() {
+        const pairRawTotals = { P1: 0, P2: 0, P3: 0, P4: 0 };
+        const pairImpTotals = { P1: 0, P2: 0, P3: 0, P4: 0 };
+        const matchStats = {
+            completedBoards: 0,
+            decisiveBoards: 0,
+            totalAbsoluteDifference: 0,
+            largestDifference: 0,
+            totalImpSwing: 0
+        };
+        const roundTotals = {};
+        const roundPairRawScores = {};
+        const roundPairImpScores = {};
+        const boardEntriesByRoundBoard = {};
+
+        this.entries.forEach(entry => {
+            const roundKey = entry.round;
+            const boardKey = entry.board;
+            if (!boardEntriesByRoundBoard[roundKey]) {
+                boardEntriesByRoundBoard[roundKey] = {};
+            }
+            if (!boardEntriesByRoundBoard[roundKey][boardKey]) {
+                boardEntriesByRoundBoard[roundKey][boardKey] = [];
+            }
+            boardEntriesByRoundBoard[roundKey][boardKey].push(entry);
+
+            const round = Number(roundKey);
+            const rawScoreValue = entry.score != null ? entry.score : entry.rawDiff;
+            const nsRaw = Number.isFinite(Number(rawScoreValue)) ? Number(rawScoreValue) : 0;
+            const ewRaw = -nsRaw;
+            const nsTeamKey = this.getSeatTeamCode(entry.nsTeam);
+            const ewTeamKey = this.getSeatTeamCode(entry.ewTeam);
+
+            if (pairRawTotals[nsTeamKey] != null) pairRawTotals[nsTeamKey] += nsRaw;
+            if (pairRawTotals[ewTeamKey] != null) pairRawTotals[ewTeamKey] += ewRaw;
+
+            if (!roundPairRawScores[round]) {
+                roundPairRawScores[round] = { P1: 0, P2: 0, P3: 0, P4: 0 };
+            }
+            if (roundPairRawScores[round][nsTeamKey] != null) roundPairRawScores[round][nsTeamKey] += nsRaw;
+            if (roundPairRawScores[round][ewTeamKey] != null) roundPairRawScores[round][ewTeamKey] += ewRaw;
+        });
+
+        Object.entries(boardEntriesByRoundBoard).forEach(([roundKey, boards]) => {
+            const round = Number(roundKey);
+            roundTotals[round] = 0;
+            roundPairImpScores[round] = { P1: 0, P2: 0, P3: 0, P4: 0 };
+
+            Object.entries(boards).forEach(([boardKey, entries]) => {
+                const boardEntries = entries.filter(Boolean).sort((a, b) => Number(a.table) - Number(b.table));
+                if (boardEntries.length < 2) return;
+
+                const [tableOneEntry, tableTwoEntry] = boardEntries;
+                const scoreOne = Number.isFinite(Number(tableOneEntry.score)) ? Number(tableOneEntry.score) : 0;
+                const scoreTwo = Number.isFinite(Number(tableTwoEntry.score)) ? Number(tableTwoEntry.score) : 0;
+                const scoreDifference = scoreOne - scoreTwo;
+                const impValue = Math.abs(scoreDifference) <= 0 ? 0 : this.calculateImp(Math.abs(scoreDifference));
+                const signedImp = scoreDifference >= 0 ? impValue : -impValue;
+                const absoluteDifference = Math.abs(scoreDifference);
+                matchStats.completedBoards += 1;
+                if (scoreDifference !== 0) matchStats.decisiveBoards += 1;
+                matchStats.totalAbsoluteDifference += absoluteDifference;
+                matchStats.largestDifference = Math.max(matchStats.largestDifference, absoluteDifference);
+                matchStats.totalImpSwing += impValue;
+
+                const tableOnePairs = [this.getSeatTeamCode(tableOneEntry.nsTeam), this.getSeatTeamCode(tableOneEntry.ewTeam)];
+                const tableTwoPairs = [this.getSeatTeamCode(tableTwoEntry.nsTeam), this.getSeatTeamCode(tableTwoEntry.ewTeam)];
+
+                tableOnePairs.forEach(pairCode => {
+                    if (pairImpTotals[pairCode] != null) pairImpTotals[pairCode] += signedImp;
+                    if (roundPairImpScores[round][pairCode] != null) roundPairImpScores[round][pairCode] += signedImp;
+                });
+                tableTwoPairs.forEach(pairCode => {
+                    if (pairImpTotals[pairCode] != null) pairImpTotals[pairCode] -= signedImp;
+                    if (roundPairImpScores[round][pairCode] != null) roundPairImpScores[round][pairCode] -= signedImp;
+                });
+                roundTotals[round] += signedImp;
+            });
+        });
+
+        const roundPairContainer = document.getElementById('round-pair-scores');
+        if (roundPairContainer) {
+            const roundNumbers = Object.keys(roundPairRawScores).sort((a, b) => Number(a) - Number(b));
+            let roundPairHtml = '<div style="overflow-x:auto;"><table><thead><tr><th>Round</th>';
+            this.teams.forEach(team => {
+                roundPairHtml += `<th>${this.getTeamDisplayName(team)}</th>`;
+            });
+            roundPairHtml += '</tr></thead><tbody>';
+            roundNumbers.forEach(round => {
+                roundPairHtml += `<tr><td>${round}</td>`;
+                this.teams.forEach(team => {
+                    const value = roundPairRawScores[round][team] != null ? roundPairRawScores[round][team] : 0;
+                    roundPairHtml += `<td>${value}</td>`;
+                });
+                roundPairHtml += '</tr>';
+            });
+            roundPairHtml += '</tbody></table></div>';
+            roundPairContainer.innerHTML = roundPairHtml;
+        }
+
+        const teamScoresContainer = document.getElementById('team-scores');
+        if (teamScoresContainer) {
+            const teamRows = [
+                ['Team A', this.teamAssignments.teamA],
+                ['Team B', this.teamAssignments.teamB]
+            ];
+            let teamScoresHtml = '<div style="overflow-x:auto;"><table><thead><tr><th>Team</th><th>Pair</th><th>Team Raw Score</th><th>Team IMP Score</th></tr></thead><tbody>';
+            teamRows.forEach(([teamName, pairs]) => {
+                const rawScore = pairs.reduce((total, pair) => total + (pairRawTotals[pair] || 0), 0);
+                const impScore = pairs.reduce((total, pair) => total + (pairImpTotals[pair] || 0), 0);
+                const pairNames = pairs.map(pair => this.getTeamDisplayName(pair)).join(' + ');
+                teamScoresHtml += `<tr><td>${teamName}</td><td>${pairNames}</td><td><strong>${rawScore}</strong></td><td><strong>${impScore}</strong></td></tr>`;
+            });
+            teamScoresHtml += '</tbody></table></div>';
+            teamScoresContainer.innerHTML = teamScoresHtml;
+        }
+
+        this.renderBoardComparison();
+        this.renderBoardRunsComparison();
+        this.renderCombinedSheet(pairRawTotals, roundTotals, pairImpTotals, matchStats);
+    },
+
+    renderScoresByBoard() {
+        const container = document.getElementById('scores-by-board-container');
+        if (!container) return;
+
+        if (this.entries.length === 0) {
+            container.innerHTML = '<p class="meta">No board data available yet.</p>';
+            return;
+        }
+
+        const boardGroups = {};
+        this.entries.forEach(entry => {
+            const round = Number(entry.round);
+            const board = Number(entry.board);
+            const key = `${round}-${board}`;
+            if (!boardGroups[key]) boardGroups[key] = [];
+            boardGroups[key].push(entry);
+        });
+
+        const rows = [];
+        Object.keys(boardGroups).sort((a, b) => {
+            const [ar, ab] = a.split('-').map(Number);
+            const [br, bb] = b.split('-').map(Number);
+            return ar !== br ? ar - br : ab - bb;
+        }).forEach(boardKey => {
+            const [round, board] = boardKey.split('-').map(Number);
+            const entries = boardGroups[boardKey].sort((a, b) => Number(a.table) - Number(b.table));
+            if (entries.length < 2) return;
+
+            const boardRawTotals = { P1: 0, P2: 0, P3: 0, P4: 0 };
+            const boardImpTotals = { P1: 0, P2: 0, P3: 0, P4: 0 };
+            let maxImp = 0;
+
+            entries.forEach(entry => {
+                const nsPair = this.getSeatTeamCode(entry.nsTeam);
+                const ewPair = this.getSeatTeamCode(entry.ewTeam);
+                const nsScore = Number.isFinite(Number(entry.score)) ? Number(entry.score) : 0;
+                const ewScore = -nsScore;
+                boardRawTotals[nsPair] += nsScore;
+                boardRawTotals[ewPair] += ewScore;
+            });
+
+            if (entries.length >= 2) {
+                const [tableOneEntry, tableTwoEntry] = entries;
+                const tableOneScore = Number.isFinite(Number(tableOneEntry.score)) ? Number(tableOneEntry.score) : 0;
+                const tableTwoScore = Number.isFinite(Number(tableTwoEntry.score)) ? Number(tableTwoEntry.score) : 0;
+                const scoreDiff = tableOneScore - tableTwoScore;
+                const impValue = this.calculateImp(Math.abs(scoreDiff));
+                maxImp = impValue;
+
+                if (scoreDiff !== 0) {
+                    const sign = scoreDiff > 0 ? 1 : -1;
+                    const impAward = sign * impValue;
+                    const positiveTeams = scoreDiff > 0 ? [this.getSeatTeamCode(tableOneEntry.nsTeam), this.getSeatTeamCode(tableTwoEntry.ewTeam)] : [this.getSeatTeamCode(tableOneEntry.ewTeam), this.getSeatTeamCode(tableTwoEntry.nsTeam)];
+                    const negativeTeams = scoreDiff > 0 ? [this.getSeatTeamCode(tableOneEntry.ewTeam), this.getSeatTeamCode(tableTwoEntry.nsTeam)] : [this.getSeatTeamCode(tableOneEntry.nsTeam), this.getSeatTeamCode(tableTwoEntry.ewTeam)];
+
+                    positiveTeams.forEach(teamCode => {
+                        if (boardImpTotals[teamCode] != null) boardImpTotals[teamCode] += impAward;
+                    });
+                    negativeTeams.forEach(teamCode => {
+                        if (boardImpTotals[teamCode] != null) boardImpTotals[teamCode] -= impAward;
+                    });
+                }
+            }
+
+            const realBoardNum = this.getRealBoardNumber(round, board);
+            rows.push({
+                round,
+                board,
+                realBoardNum,
+                rawTotals: boardRawTotals,
+                impTotals: boardImpTotals,
+                maxImp
+            });
+        });
+
+        if (rows.length === 0) {
+            container.innerHTML = '<p class="meta">No completed boards yet.</p>';
+            return;
+        }
+
+        let html = '<div style="overflow-x:auto;"><table><thead><tr><th>Round</th><th>Real Board</th>';
+        this.teams.forEach(team => {
+            const label = this.getTeamDisplayName(team);
+            html += `<th>${label} Raw</th>`;
+        });
+        html += '</tr></thead><tbody>';
+
+        rows.forEach(row => {
+            html += `<tr><td>${row.round}</td><td><strong>${row.realBoardNum}</strong></td>`;
+            this.teams.forEach(team => {
+                const rawValue = row.rawTotals[team] != null ? row.rawTotals[team] : 0;
+                html += `<td>${rawValue}</td>`;
+            });
+            html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+
+        container.innerHTML = html;
+    },
+
+    renderScoresByRound(roundPairRawScores, roundPairImpScores) {
+        const container = document.getElementById('scores-by-round-container');
+        if (!container) return;
+
+        if (!roundPairRawScores || Object.keys(roundPairRawScores).length === 0) {
+            container.innerHTML = '<p class="meta">No round data available yet.</p>';
+            return;
+        }
+
+        const roundNumbers = Object.keys(roundPairRawScores).sort((a, b) => Number(a) - Number(b));
+        let html = '<div style="overflow-x:auto;"><table><thead><tr><th>Round</th>';
+        this.teams.forEach(team => {
+            const label = this.getTeamDisplayName(team);
+            html += `<th>${label} Raw</th>`;
+        });
+        html += '</tr></thead><tbody>';
+
+        roundNumbers.forEach(round => {
+            html += `<tr><td><strong>${round}</strong></td>`;
+            this.teams.forEach(team => {
+                const rawValue = roundPairRawScores[round][team] != null ? roundPairRawScores[round][team] : 0;
+                html += `<td>${rawValue}</td>`;
+            });
+            html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+
+        container.innerHTML = html;
+    },
+
+    renderBoardRunsComparison() {
+        const container = document.getElementById('board-runs-comparison-container');
+        if (!container) return;
+
+        if (this.entries.length === 0) {
+            container.innerHTML = '<p class="meta">No board runs available yet.</p>';
+            return;
+        }
+
+        const boardGroups = {};
+        this.entries.forEach(entry => {
+            const round = Number(entry.round);
+            const board = Number(entry.board);
+            const key = `${round}-${board}`;
+            if (!boardGroups[key]) boardGroups[key] = [];
+            boardGroups[key].push(entry);
+        });
+
+        const rows = [];
+        Object.keys(boardGroups).sort((a, b) => {
+            const [ar, ab] = a.split('-').map(Number);
+            const [br, bb] = b.split('-').map(Number);
+            return ar !== br ? ar - br : ab - bb;
+        }).forEach(key => {
+            const [round, board] = key.split('-').map(Number);
+            const entries = boardGroups[key].sort((a, b) => Number(a.table) - Number(b.table));
+            if (entries.length < 2) return;
+
+            const [run1, run2] = entries;
+            const run1NS = this.getTeamDisplayName(run1.nsTeam);
+            const run1EW = this.getTeamDisplayName(run1.ewTeam);
+            const run2NS = this.getTeamDisplayName(run2.nsTeam);
+            const run2EW = this.getTeamDisplayName(run2.ewTeam);
+            const run1Score = Number.isFinite(Number(run1.score)) ? Number(run1.score) : 0;
+            const run2Score = Number.isFinite(Number(run2.score)) ? Number(run2.score) : 0;
+            const run1EWScore = -run1Score;
+            const run2EWScore = -run2Score;
+            const scoreDiff = run1Score - run2Score;
+            const impValue = this.calculateImp(Math.abs(scoreDiff));
+            const signedImp = scoreDiff >= 0 ? impValue : -impValue;
+            const nsWinner = scoreDiff === 0
+                ? 'Tie'
+                : scoreDiff > 0 ? run1NS : run2NS;
+            const ewWinner = scoreDiff === 0
+                ? 'Tie'
+                : scoreDiff > 0 ? run2EW : run1EW;
+            const realBoardNum = this.getRealBoardNumber(round, board);
+
+            rows.push({
+                round,
+                board,
+                realBoardNum,
+                run1: {
+                    table: run1.table,
+                    nsTeam: run1NS,
+                    ewTeam: run1EW,
+                    nsScore: run1Score,
+                    ewScore: run1EWScore
+                },
+                run2: {
+                    table: run2.table,
+                    nsTeam: run2NS,
+                    ewTeam: run2EW,
+                    nsScore: run2Score,
+                    ewScore: run2EWScore
+                },
+                comparison: {
+                    scoreDiff,
+                    impValue,
+                    signedImp,
+                    nsWinner,
+                    ewWinner,
+                    winner: scoreDiff > 0 ? 'Table 1' : scoreDiff < 0 ? 'Table 2' : 'Tie'
+                }
+            });
+        });
+
+        if (rows.length === 0) {
+            container.innerHTML = '<p class="meta">No completed board runs yet.</p>';
+            return;
+        }
+
+        let cumulativeDifference = 0;
+        let html = '<div style="overflow-x:auto;"><table><thead><tr><th>Round</th><th>Real Board</th><th>Table 1 NS</th><th>Table 1 Score</th><th>Table 1 EW</th><th>Table 2 NS</th><th>Table 2 Score</th><th>Table 2 EW</th><th>Difference</th><th>NS Winner</th><th>EW Winner</th><th>Winner</th></tr></thead><tbody>';
+
+        rows.forEach(row => {
+            cumulativeDifference += row.comparison.scoreDiff;
+            html += `<tr><td><strong>${row.round}</strong></td><td><strong>${row.realBoardNum}</strong></td><td>${row.run1.nsTeam}</td><td>${row.run1.nsScore}</td><td>${row.run1.ewTeam}</td><td>${row.run2.nsTeam}</td><td>${row.run2.nsScore}</td><td>${row.run2.ewTeam}</td><td class="board-runs-difference">${row.comparison.scoreDiff} (${cumulativeDifference})</td><td>${row.comparison.nsWinner}</td><td>${row.comparison.ewWinner}</td><td>${row.comparison.winner}</td></tr>`;
+        });
+        html += '</tbody></table></div>';
+
+        container.innerHTML = html;
+    },
+
+    renderBoardComparison() {
+        const container = document.getElementById('board-comparison-container');
+        if (!container) return;
+
+        if (this.entries.length === 0) {
+            container.innerHTML = '<p class="meta">No board comparisons available yet.</p>';
+            return;
+        }
+
+        const boardGroups = {};
+        this.entries.forEach(entry => {
+            const round = Number(entry.round);
+            const board = Number(entry.board);
+            if (!boardGroups[round]) boardGroups[round] = {};
+            if (!boardGroups[round][board]) boardGroups[round][board] = [];
+            boardGroups[round][board].push(entry);
+        });
+
+        const rows = [];
+        Object.keys(boardGroups).sort((a, b) => Number(a) - Number(b)).forEach(roundKey => {
+            const round = Number(roundKey);
+            Object.keys(boardGroups[round]).sort((a, b) => Number(a) - Number(b)).forEach(boardKey => {
+                const entries = boardGroups[round][boardKey].slice().sort((a, b) => Number(a.table) - Number(b.table));
+                if (entries.length < 2) return;
+
+                const [tableOneEntry, tableTwoEntry] = entries;
+                const tableOneScore = Number.isFinite(Number(tableOneEntry.score)) ? Number(tableOneEntry.score) : 0;
+                const tableTwoScore = Number.isFinite(Number(tableTwoEntry.score)) ? Number(tableTwoEntry.score) : 0;
+                const scoreDiff = tableOneScore - tableTwoScore;
+                const impValue = this.calculateImp(Math.abs(scoreDiff));
+
+                const rawTotals = { P1: 0, P2: 0, P3: 0, P4: 0 };
+                const impTotals = { P1: 0, P2: 0, P3: 0, P4: 0 };
+
+                const applyEntry = entry => {
+                    const nsPair = this.getSeatTeamCode(entry.nsTeam);
+                    const ewPair = this.getSeatTeamCode(entry.ewTeam);
+                    const nsScore = Number.isFinite(Number(entry.score)) ? Number(entry.score) : 0;
+                    const ewScore = -nsScore;
+                    rawTotals[nsPair] += nsScore;
+                    rawTotals[ewPair] += ewScore;
+                };
+                applyEntry(tableOneEntry);
+                applyEntry(tableTwoEntry);
+
+                const positiveWinner = scoreDiff > 0 ? `${this.getTeamDisplayName(tableOneEntry.nsTeam)} / ${this.getTeamDisplayName(tableTwoEntry.ewTeam)}` : `${this.getTeamDisplayName(tableOneEntry.ewTeam)} / ${this.getTeamDisplayName(tableTwoEntry.nsTeam)}`;
+                const winnerLabel = scoreDiff === 0 ? 'Tie' : positiveWinner;
+                const nsWinner = scoreDiff === 0
+                    ? 'Tie'
+                    : scoreDiff > 0
+                        ? this.getTeamDisplayName(tableOneEntry.nsTeam)
+                        : this.getTeamDisplayName(tableTwoEntry.nsTeam);
+                const ewWinner = scoreDiff === 0
+                    ? 'Tie'
+                    : scoreDiff > 0
+                        ? this.getTeamDisplayName(tableTwoEntry.ewTeam)
+                        : this.getTeamDisplayName(tableOneEntry.ewTeam);
+                const nsWinnerCode = scoreDiff > 0
+                    ? this.getSeatTeamCode(tableOneEntry.nsTeam)
+                    : scoreDiff < 0 ? this.getSeatTeamCode(tableTwoEntry.nsTeam) : '';
+                const ewWinnerCode = scoreDiff > 0
+                    ? this.getSeatTeamCode(tableTwoEntry.ewTeam)
+                    : scoreDiff < 0 ? this.getSeatTeamCode(tableOneEntry.ewTeam) : '';
+                const comparativeScores = { P1: 0, P2: 0, P3: 0, P4: 0 };
+                if (nsWinnerCode && comparativeScores[nsWinnerCode] != null) comparativeScores[nsWinnerCode] += 1;
+                if (ewWinnerCode && comparativeScores[ewWinnerCode] != null) comparativeScores[ewWinnerCode] += 1;
+
+                if (scoreDiff !== 0) {
+                    const sign = scoreDiff > 0 ? 1 : -1;
+                    const impAward = sign * impValue;
+                    const positiveTeams = scoreDiff > 0 ? [this.getSeatTeamCode(tableOneEntry.nsTeam), this.getSeatTeamCode(tableTwoEntry.ewTeam)] : [this.getSeatTeamCode(tableOneEntry.ewTeam), this.getSeatTeamCode(tableTwoEntry.nsTeam)];
+                    const negativeTeams = scoreDiff > 0 ? [this.getSeatTeamCode(tableOneEntry.ewTeam), this.getSeatTeamCode(tableTwoEntry.nsTeam)] : [this.getSeatTeamCode(tableOneEntry.nsTeam), this.getSeatTeamCode(tableTwoEntry.ewTeam)];
+
+                    positiveTeams.forEach(teamCode => {
+                        if (impTotals[teamCode] != null) impTotals[teamCode] += impAward;
+                    });
+                    negativeTeams.forEach(teamCode => {
+                        if (impTotals[teamCode] != null) impTotals[teamCode] -= impAward;
+                    });
+                }
+
+                rows.push({
+                    round,
+                    board: Number(boardKey),
+                    realBoardNum: this.getRealBoardNumber(round, Number(boardKey)),
+                    rawTotals,
+                    impTotals,
+                    nsWinner,
+                    ewWinner,
+                    comparativeScores,
+                    winner: winnerLabel,
+                    winnerImp: scoreDiff === 0 ? 0 : impValue
+                });
+            });
+        });
+
+        if (rows.length === 0) {
+            container.innerHTML = '<p class="meta">No completed board comparisons yet.</p>';
+            return;
+        }
+
+        const comparativeCumulative = { P1: 0, P2: 0, P3: 0, P4: 0 };
+        rows.forEach(row => {
+            row.comparativeCumulative = {};
+            this.teams.forEach(team => {
+                comparativeCumulative[team] += row.comparativeScores[team] || 0;
+                row.comparativeCumulative[team] = comparativeCumulative[team];
+            });
+        });
+
+        let html = '<div style="overflow-x:auto;"><table><thead><tr><th>Round</th><th>Real Board</th>';
+        this.teams.forEach(team => {
+            const label = this.getTeamDisplayName(team);
+            html += `<th>${label}<br><span class="comparison-header-note">Raw / Comparative Score / Total</span></th>`;
+        });
+        html += '<th>NS Winner</th><th>EW Winner</th></tr></thead><tbody>';
+
+        rows.forEach(row => {
+            html += `<tr><td>${row.round}</td><td><strong>${row.realBoardNum}</strong></td>`;
+            this.teams.forEach(team => {
+                const rawValue = row.rawTotals[team] != null ? row.rawTotals[team] : 0;
+                const comparativeScore = row.comparativeScores[team] || 0;
+                const cumulativeScore = row.comparativeCumulative[team] || 0;
+                html += `<td class="comparison-score-cell"><span>${rawValue}</span><span class="comparison-score-separator">/</span><span>${comparativeScore}</span><span class="comparison-score-separator">/</span><strong>${cumulativeScore}</strong></td>`;
+            });
+            html += `<td>${row.nsWinner}</td><td>${row.ewWinner}</td></tr>`;
+        });
+        html += '</tbody></table></div>';
+
+        container.innerHTML = html;
+    },
+
+    renderCombinedSheet(pairRawTotals, roundTotals, pairImpTotals, matchStats) {
+        const container = document.getElementById('combined-sheet-container');
+        if (this.entries.length === 0) {
+            container.innerHTML = '<p class="meta">No results yet to print.</p>';
+            return;
+        }
+
+        let teamHtml = '<div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem;">';
+        this.teams.forEach(team => {
+            const label = this.getTeamDisplayName(team);
+            const rawValue = pairRawTotals[team];
+            const impValue = pairImpTotals[team] || 0;
+            teamHtml += `<div class="summary-card"><strong style="white-space: nowrap; font-size: 0.9rem;">${label}</strong><div style="font-size: 1.6rem; margin-top: 0.75rem;">${rawValue}</div><div class="meta">Raw score total</div><div style="margin-top: 0.5rem; font-weight: 700;">${impValue > 0 ? '+' : ''}${impValue} IMP</div><div class="meta">Cumulative IMP total</div></div>`;
+        });
+        teamHtml += '</div>';
+        const completedBoards = matchStats ? matchStats.completedBoards : 0;
+        const averageDifference = completedBoards
+            ? Math.round(matchStats.totalAbsoluteDifference / completedBoards)
+            : 0;
+        const statsHtml = `<div class="summary-grid" style="margin-top: 0; margin-bottom: 1rem;">
+            <div class="summary-card"><strong>${completedBoards}</strong><div class="meta">Completed boards</div></div>
+            <div class="summary-card"><strong>${matchStats ? matchStats.decisiveBoards : 0}</strong><div class="meta">Decisive boards</div></div>
+            <div class="summary-card"><strong>${averageDifference}</strong><div class="meta">Average score difference</div></div>
+            <div class="summary-card"><strong>${matchStats ? matchStats.largestDifference : 0}</strong><div class="meta">Largest score difference</div></div>
+            <div class="summary-card"><strong>${matchStats ? matchStats.totalImpSwing : 0}</strong><div class="meta">Total IMP swing</div></div>
+        </div>`;
+        const boardComparisonContainer = document.getElementById('board-comparison-container');
+        const boardComparisonHtml = boardComparisonContainer
+            ? boardComparisonContainer.innerHTML
+            : '<p>No board comparison available.</p>';
+        const boardRunsComparisonContainer = document.getElementById('board-runs-comparison-container');
+        const boardRunsComparisonHtml = boardRunsComparisonContainer
+            ? boardRunsComparisonContainer.innerHTML
+            : '<p>No board runs comparison available.</p>';
+        const boardResultsContainer = document.getElementById('board-results-container');
+        const boardResultsHtml = boardResultsContainer
+            ? boardResultsContainer.innerHTML
+            : '<p>No board results available.</p>';
+
+        container.innerHTML = `
+            <div id="printable-sheet">
+                ${teamHtml}
+                ${statsHtml}
+                <h3 style="margin-top: 1.5rem;">Board Results</h3>
+                ${boardResultsHtml}
+                <h3 style="margin-top: 1.5rem;">Board Runs Comparison</h3>
+                ${boardRunsComparisonHtml}
+                <h3 style="margin-top: 1.5rem;">Board Comparison</h3>
+                ${boardComparisonHtml}
+            </div>
+        `;
+    },
+
+    printCombinedSheet() {
+        const content = document.getElementById('combined-sheet-container').innerHTML;
+        if (!content) return alert('No combined sheet content available to print.');
+
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`<!DOCTYPE html><html><head><title>Combined Result Sheet</title><style>
+            body { font-family: 'Inter', sans-serif; background: #fff; color: #111; margin: 1rem; }
+            table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+            th, td { border: 1px solid #ccc; padding: 0.5rem; text-align: left; }
+            th { background: #f5f5f5; }
+            h1, h2, h3, p { margin: 0.5rem 0; }
+            .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+            .summary-card { border: 1px solid #ccc; padding: 0.75rem; }
+            .board-runs-difference { background: #fff3cd; font-weight: 700; }
+        </style></head><body><h1>Combined Result Sheet</h1>${content}
+  <div style="margin-top: 1.5rem; padding-top: 0.9rem; border-top: 1px solid rgba(148,163,184,0.25); text-align: center; font-size: 0.78rem; letter-spacing: 0.06em; color: rgba(255,255,255,0.8); font-weight: 500;"><div style="display:block; width:100%; margin-top: 1.5rem; padding: 0.85rem 1rem; border: 1px solid rgba(148,163,184,0.35); border-radius: 10px; background: rgba(15,23,42,0.82); box-shadow: 0 8px 18px rgba(15,23,42,0.22); text-align: center; font-size: 0.78rem; line-height: 1.4; letter-spacing: 0.06em; color: #f8fafc; font-weight: 700;">© 2026 Narendra Datar. All rights reserved.</div></div>
+</body></html>`);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+    }
+};
+
+window.onload = () => {
+    app.init();
+};
+</script>
+</body>
+</html>
