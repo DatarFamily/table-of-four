@@ -7,16 +7,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #071b20;
-            --surface: #102b31;
-            --surface-2: #173b3e;
-            --text: #edf8f5;
-            --muted: #9ab8b5;
-            --primary: #55d6c2;
-            --accent: #f4b860;
-            --success: #68d391;
+            --bg: #071426;
+            --surface: #10243a;
+            --surface-2: #173a55;
+            --text: #edf6ff;
+            --muted: #9bb3ca;
+            --primary: #38bdf8;
+            --accent: #60a5fa;
+            --success: #60a5fa;
             --danger: #f2777a;
-            --border: rgba(154, 220, 210, 0.16);
+            --border: rgba(125, 181, 224, 0.18);
             --radius: 14px;
         }
 
@@ -26,9 +26,9 @@
             min-height: 100vh;
             font-family: 'Inter', sans-serif;
             color: var(--text);
-            background: radial-gradient(circle at 10% 0%, rgba(85,214,194,0.18), transparent 28%),
-                        radial-gradient(circle at 90% 20%, rgba(244,184,96,0.10), transparent 24%),
-                        linear-gradient(180deg, #061619 0%, #0b2529 100%);
+            background: radial-gradient(circle at 10% 0%, rgba(56,189,248,0.16), transparent 28%),
+                        radial-gradient(circle at 90% 20%, rgba(96,165,250,0.12), transparent 24%),
+                        linear-gradient(180deg, #06111f 0%, #0b1f35 100%);
             overflow-x: hidden;
         }
         header {
@@ -52,7 +52,7 @@
             padding: 0 1rem 1.5rem;
         }
         .card {
-            background: linear-gradient(145deg, rgba(16,43,49,0.98), rgba(10,31,35,0.98));
+            background: linear-gradient(145deg, rgba(16,36,58,0.98), rgba(9,27,48,0.98));
             border: 1px solid var(--border);
             border-radius: var(--radius);
             padding: 0.9rem;
@@ -95,7 +95,7 @@
         }
         .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
         label { color: var(--text); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.02em; }
-        input, select { background: rgba(7,27,32,0.72); border: 1px solid rgba(154,220,210,0.22); color: var(--text); padding: 0.68rem 0.78rem; border-radius: 9px; }
+        input, select { background: rgba(7,20,38,0.72); border: 1px solid rgba(125,181,224,0.22); color: var(--text); padding: 0.68rem 0.78rem; border-radius: 9px; }
         .director-control {
             padding: 1rem;
             border: 1px solid transparent;
@@ -113,8 +113,8 @@
             border-color: rgba(167, 139, 250, 0.46);
         }
         .boards-control {
-            background: rgba(34, 197, 94, 0.13);
-            border-color: rgba(74, 222, 128, 0.42);
+            background: rgba(56, 189, 248, 0.13);
+            border-color: rgba(56, 189, 248, 0.42);
         }
         .rounds-control {
             background: rgba(239, 68, 68, 0.13);
@@ -125,19 +125,19 @@
         button { cursor: pointer; border: 1px solid transparent; border-radius: 9px; padding: 0.62rem 0.8rem; font-weight: 700; transition: transform 160ms ease, filter 160ms ease, background 160ms ease; }
         button:hover { transform: translateY(-1px); filter: brightness(1.08); }
         button:active { transform: translateY(0); }
-        .btn-primary { background: linear-gradient(135deg, var(--primary), #2aa99b); color: #062426; box-shadow: 0 5px 14px rgba(42,169,155,0.18); }
-        .btn-secondary { background: rgba(154,220,210,0.10); border-color: rgba(154,220,210,0.18); color: var(--text); }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), #2563eb); color: #eff6ff; box-shadow: 0 5px 14px rgba(37,99,235,0.22); }
+        .btn-secondary { background: rgba(125,181,224,0.10); border-color: rgba(125,181,224,0.18); color: var(--text); }
         .btn-danger { background: rgba(242,119,122,0.18); border-color: rgba(242,119,122,0.45); color: #ffd9d8; }
         .action-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
         .section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
         .section-header h2 { font-size: 1.1rem; }
-        .compact-display { background: rgba(7,27,32,0.38); border: 1px solid rgba(154,220,210,0.12); border-radius: 10px; padding: 0.65rem; }
+        .compact-display { background: rgba(7,20,38,0.38); border: 1px solid rgba(125,181,224,0.12); border-radius: 10px; padding: 0.65rem; }
         .role-switch button { min-height: 2.7rem; }
         .role-card .meta { max-width: 760px; }
-        .round-table-card { border-color: rgba(85,214,194,0.28); }
-        .cloud-card { border-color: rgba(244,184,96,0.22); }
-        .setup-card { border-color: rgba(85,214,194,0.22); }
-        .result-card { border-color: rgba(154,220,210,0.13); }
+        .round-table-card { border-color: rgba(56,189,248,0.28); }
+        .cloud-card { border-color: rgba(96,165,250,0.22); }
+        .setup-card { border-color: rgba(56,189,248,0.22); }
+        .result-card { border-color: rgba(125,181,224,0.13); }
         .setup-actions { justify-content: flex-start; }
         .status-stack { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: 0.65rem; }
         .status-stack .meta { margin: 0 !important; }
@@ -147,7 +147,7 @@
         .table-entry-card .table-entry-grid { gap: 0.65rem; }
         .table-entry-card .table-entry-grid > .form-group:last-child { justify-content: flex-end; }
         .table-entry-card .table-entry-grid > .form-group:last-child button { width: 100%; }
-        .summary-panel { margin-top: 0.75rem !important; padding: 0.75rem 0.75rem 0 !important; background: rgba(7,27,32,0.28); border-color: rgba(154,220,210,0.12); }
+        .summary-panel { margin-top: 0.75rem !important; padding: 0.75rem 0.75rem 0 !important; background: rgba(7,20,38,0.28); border-color: rgba(125,181,224,0.12); }
         .meta { color: var(--muted); font-size: 0.95rem; }
         .board-detail-dealer, .board-detail-vulnerability {
             display: inline-block;
