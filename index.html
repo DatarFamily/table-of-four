@@ -443,7 +443,7 @@
                 <div class="form-group" style="max-width: 520px;">
                     <div class="grid grid-2" style="gap: 1rem;">
                     <div class="director-control boards-control">
-                    <label for="boards-per-round-setting">Total Boards per Round (Both Tables)</label>
+                    <label for="boards-per-round-setting">Boards per Round</label>
                     <select id="boards-per-round-setting" onchange="app.updateBoardNumberOptions(true)">
                         <option value="1">1</option>
                         <option value="2">2</option>
@@ -812,7 +812,8 @@ const app = {
         const directorBoardSelect = document.getElementById('director-board-number');
         if (directorBoardSelect && directorBoardSelect.options.length) directorBoardSelect.value = '1';
         const tableBoardSelect = document.getElementById('table-board-number');
-        if (tableBoardSelect) tableBoardSelect.value = '1';
+        const table = Number(document.getElementById('table-select').value) || 1;
+        if (tableBoardSelect) tableBoardSelect.value = String(this.getTableBoardStartIndex(table));
         this.updateTableBoardOptions();
         this.renderPositionLabels();
         this.updateTableBoardDetails();
@@ -958,23 +959,21 @@ const app = {
         }
 
         localStorage.setItem('boards_per_round', String(this.boardsPerRound));
+        const table = Number(document.getElementById('table-select').value) || 1;
+        const tableBoardSelect = document.getElementById('table-board-number');
+        if (tableBoardSelect) tableBoardSelect.value = String(this.getTableBoardStartIndex(table));
         this.updateTableBoardOptions();
         this.updateTableBoardDetails();
     },
 
-    getTableBoardCount(table) {
-        const midpoint = Math.ceil(this.boardsPerRound / 2);
-        return Number(table) === 2 ? this.boardsPerRound - midpoint : midpoint;
+    getTableBoardCount() {
+        return this.boardsPerRound;
     },
 
-    getTableBoardStart(round, table) {
-        const roundNum = Number(round) || 1;
-        const tableOffset = Number(table) === 2 ? Math.ceil(this.boardsPerRound / 2) : 0;
-        return this.boardsPerRound * (roundNum - 1) + tableOffset + 1;
-    },
-
-    getTableRealBoardNumber(round, table, localBoard) {
-        return this.getTableBoardStart(round, table) + Number(localBoard) - 1;
+    getTableBoardStartIndex(table) {
+        return Number(table) === 2
+            ? Math.min(this.boardsPerRound, Math.ceil(this.boardsPerRound / 2) + 1)
+            : 1;
     },
 
     getEntryRealBoardNumber(entry) {
@@ -990,11 +989,11 @@ const app = {
 
         const round = Number(document.getElementById('round-select').value) || 1;
         const table = Number(document.getElementById('table-select').value) || 1;
-        const boardCount = this.getTableBoardCount(table);
+        const boardCount = this.getTableBoardCount();
         const currentBoard = Number(select.value);
         select.innerHTML = '';
         for (let localBoard = 1; localBoard <= boardCount; localBoard++) {
-            const realBoard = this.getTableRealBoardNumber(round, table, localBoard);
+            const realBoard = this.getRealBoardNumber(round, localBoard);
             const alreadyEntered = this.entries.some(entry =>
                 Number(entry.round) === round &&
                 Number(entry.table) === table &&
@@ -1008,7 +1007,8 @@ const app = {
 
         select.disabled = boardCount === 0;
         if (boardCount > 0) {
-            select.value = currentBoard >= 1 && currentBoard <= boardCount ? String(currentBoard) : '1';
+            const defaultBoard = this.getTableBoardStartIndex(table);
+            select.value = currentBoard >= 1 && currentBoard <= boardCount ? String(currentBoard) : String(defaultBoard);
         }
         this.updateTableBoardDetails();
     },
@@ -1038,9 +1038,8 @@ const app = {
 
     getSelectedTableBoardDetails() {
         const round = parseInt(document.getElementById('round-select').value, 10);
-        const table = parseInt(document.getElementById('table-select').value, 10);
         const board = parseInt(document.getElementById('table-board-number').value, 10);
-        return this.getBoardDetails(this.getTableRealBoardNumber(round, table, board));
+        return this.getBoardDetails(this.getRealBoardNumber(round, board));
     },
 
     isVulnerableForDeclarer(vulnerability, declarer) {
@@ -1057,8 +1056,7 @@ const app = {
 
         const round = parseInt(document.getElementById('round-select').value, 10);
         const board = parseInt(boardSelect.value, 10);
-        const table = parseInt(document.getElementById('table-select').value, 10);
-        const realBoard = this.getTableRealBoardNumber(round, table, board);
+        const realBoard = this.getRealBoardNumber(round, board);
         const boardDetails = this.getBoardDetails(realBoard);
         const declarer = document.getElementById('table-declarer').value;
         const vulnerable = this.isVulnerableForDeclarer(boardDetails.vulnerability, declarer);
@@ -1310,7 +1308,11 @@ const app = {
     mergeEntries(cloudEntries) {
         const merged = [...this.entries];
         cloudEntries.forEach(entry => {
-            const existingIndex = merged.findIndex(item => item.round === entry.round && item.table === entry.table && item.board === entry.board);
+            const existingIndex = merged.findIndex(item =>
+                item.round === entry.round &&
+                item.table === entry.table &&
+                this.getEntryRealBoardNumber(item) === this.getEntryRealBoardNumber(entry)
+            );
             if (existingIndex >= 0) {
                 merged[existingIndex] = entry;
             } else {
@@ -1480,7 +1482,7 @@ const app = {
 
     writeBoardResultToCloud(entry) {
         const tableKey = `table${entry.table}`;
-        const scoreKey = `round${entry.round}_board${entry.board}`;
+        const scoreKey = `round${entry.round}_board${this.getEntryRealBoardNumber(entry)}`;
         const safeDbUrl = (this.cloud.databaseUrl || `https://${this.cloud.projectId}-default-rtdb.firebaseio.com`).replace(/\/$/, '');
         const scorePayload = {
             round: entry.round,
@@ -1874,9 +1876,7 @@ const app = {
             return alert('Please select a valid round, table, and board number.');
         }
 
-        const realBoardNumber = this.currentRole === 'table'
-            ? this.getTableRealBoardNumber(round, table, board)
-            : this.getRealBoardNumber(round, board);
+        const realBoardNumber = this.getRealBoardNumber(round, board);
         let row;
         if (this.currentRole === 'table') {
             const selectedBid = document.getElementById('table-selected-bid').value;
@@ -1987,7 +1987,8 @@ const app = {
         this.renderBoardResults();
         this.renderSummaries();
         this.writeBoardResultToCloud(row);
-        document.getElementById(boardInputId).value = board + 1;
+        const nextBoard = this.currentRole === 'table' && board >= this.boardsPerRound ? 1 : board + 1;
+        document.getElementById(boardInputId).value = nextBoard;
 
         if (this.currentRole === 'director' && document.getElementById('score-diff')) {
             document.getElementById('score-diff').value = '';
