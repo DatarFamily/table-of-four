@@ -231,6 +231,59 @@
             gap: 0.75rem;
             margin-top: 0.25rem;
         }
+        .tricks-picker-popup {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background: rgba(2, 6, 23, 0.84);
+            backdrop-filter: blur(6px);
+        }
+        .tricks-picker-dialog {
+            width: min(100%, 520px);
+            padding: 1rem;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.98);
+            box-shadow: 0 24px 48px rgba(0,0,0,0.32);
+        }
+        .tricks-picker-title { margin-bottom: 0.85rem; }
+        .tricks-number-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.55rem;
+        }
+        .tricks-number-grid button, .tricks-shortcut-row button { min-height: 2.75rem; }
+        .tricks-shortcut-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.55rem;
+            margin: 0.85rem 0;
+        }
+        .tricks-stepper {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr) 28px;
+            gap: 0.25rem;
+            align-items: center;
+        }
+        .tricks-stepper-control {
+            min-width: 28px;
+            padding: 0.35rem 0.1rem;
+            font-size: 0.8rem;
+        }
+        .tricks-stepper-control:disabled, .tricks-shortcut-row button:disabled {
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+        .tricks-picker-actions { display: flex; justify-content: flex-end; }
+        .tricks-picker-option.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
         .bid-picker-grid button {
             padding: 0.55rem 0.45rem;
             font-size: 1rem;
@@ -281,6 +334,8 @@
             .round-table-grid > .summary-card { min-height: auto; }
             .table-entry-grid { grid-template-columns: 1fr; }
             .table-entry-grid .bid-picker-host, .table-entry-grid > .form-group:last-child { grid-column: auto; }
+            .tricks-stepper { grid-template-columns: 20px minmax(0, 1fr) 20px; gap: 1px; }
+            .tricks-stepper-control { min-width: 20px; }
         }
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
@@ -388,7 +443,7 @@
                 <div class="form-group" style="max-width: 520px;">
                     <div class="grid grid-2" style="gap: 1rem;">
                     <div class="director-control boards-control">
-                    <label for="boards-per-round-setting">Boards per Round</label>
+                    <label for="boards-per-round-setting">Total Boards per Round (Both Tables)</label>
                     <select id="boards-per-round-setting" onchange="app.updateBoardNumberOptions(true)">
                         <option value="1">1</option>
                         <option value="2">2</option>
@@ -610,7 +665,7 @@
                 </div>
                 <div class="form-group">
                     <label for="table-tricks-taken">Tricks Taken</label>
-                    <input id="table-tricks-taken" type="number" min="0" max="13" value="0" onchange="app.updateTableScorePreview()">
+                    <input id="table-tricks-taken" type="number" min="0" max="13" value="0" readonly onclick="app.openTricksPicker()" style="cursor:pointer;" aria-haspopup="dialog" aria-controls="table-tricks-picker">
                 </div>
                 <div class="form-group" style="align-self: end;">
                     <button class="btn-primary" onclick="app.addBoardResult()">Submit Score</button>
@@ -620,10 +675,36 @@
         </div>
     </section>
 </main>
+<div id="table-tricks-picker" class="tricks-picker-popup" onclick="if(event.target === this) app.closeTricksPicker()">
+    <div class="tricks-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="tricks-picker-title">
+        <h2 id="tricks-picker-title" class="tricks-picker-title">Tricks Taken</h2>
+        <div id="table-tricks-number-grid" class="tricks-number-grid"></div>
+        <div class="tricks-shortcut-row">
+            <div class="tricks-stepper">
+                <button id="tricks-under-decrease" class="btn-secondary tricks-stepper-control" type="button" aria-label="Decrease undertricks" onclick="app.adjustRelativeTricks('under', -1)">−</button>
+                <button id="tricks-under-select" class="btn-secondary tricks-picker-option" type="button" onclick="app.selectRelativeTricks('under')">-1</button>
+                <button id="tricks-under-increase" class="btn-secondary tricks-stepper-control" type="button" aria-label="Increase undertricks" onclick="app.adjustRelativeTricks('under', 1)">+</button>
+            </div>
+            <button id="tricks-made-select" class="btn-secondary tricks-picker-option" type="button" onclick="app.selectMadeTricks()">Made</button>
+            <div class="tricks-stepper">
+                <button id="tricks-over-decrease" class="btn-secondary tricks-stepper-control" type="button" aria-label="Decrease overtricks" onclick="app.adjustRelativeTricks('over', -1)">−</button>
+                <button id="tricks-over-select" class="btn-secondary tricks-picker-option" type="button" onclick="app.selectRelativeTricks('over')">+1</button>
+                <button id="tricks-over-increase" class="btn-secondary tricks-stepper-control" type="button" aria-label="Increase overtricks" onclick="app.adjustRelativeTricks('over', 1)">+</button>
+            </div>
+        </div>
+        <div class="tricks-picker-actions">
+            <button class="btn-secondary" type="button" onclick="app.closeTricksPicker()">Cancel</button>
+        </div>
+    </div>
+</div>
 <script>
 const app = {
     teams: ['P1', 'P2', 'P3', 'P4'],
     currentRole: 'director',
+    undertrickMagnitude: 1,
+    overtrickMagnitude: 1,
+    maxUndertricks: 13,
+    maxOvertricks: 13,
     teamPairs: {},
     cloud: {
         projectId: '',
@@ -728,12 +809,11 @@ const app = {
     },
 
     onRoundOrTableChange() {
-        ['director-board-number', 'table-board-number'].forEach(id => {
-            const select = document.getElementById(id);
-            if (select && select.options.length) {
-                select.value = '1';
-            }
-        });
+        const directorBoardSelect = document.getElementById('director-board-number');
+        if (directorBoardSelect && directorBoardSelect.options.length) directorBoardSelect.value = '1';
+        const tableBoardSelect = document.getElementById('table-board-number');
+        if (tableBoardSelect) tableBoardSelect.value = '1';
+        this.updateTableBoardOptions();
         this.renderPositionLabels();
         this.updateTableBoardDetails();
     },
@@ -854,7 +934,7 @@ const app = {
 
         this.boardsPerRound = Math.min(configured, 36);
 
-        const boardSelectIds = ['director-board-number', 'table-board-number'];
+        const boardSelectIds = ['director-board-number'];
         boardSelectIds.forEach(id => {
             const select = document.getElementById(id);
             if (!select) return;
@@ -878,6 +958,58 @@ const app = {
         }
 
         localStorage.setItem('boards_per_round', String(this.boardsPerRound));
+        this.updateTableBoardOptions();
+        this.updateTableBoardDetails();
+    },
+
+    getTableBoardCount(table) {
+        const midpoint = Math.ceil(this.boardsPerRound / 2);
+        return Number(table) === 2 ? this.boardsPerRound - midpoint : midpoint;
+    },
+
+    getTableBoardStart(round, table) {
+        const roundNum = Number(round) || 1;
+        const tableOffset = Number(table) === 2 ? Math.ceil(this.boardsPerRound / 2) : 0;
+        return this.boardsPerRound * (roundNum - 1) + tableOffset + 1;
+    },
+
+    getTableRealBoardNumber(round, table, localBoard) {
+        return this.getTableBoardStart(round, table) + Number(localBoard) - 1;
+    },
+
+    getEntryRealBoardNumber(entry) {
+        const recordedRealBoard = Number(entry.realBoardNumber);
+        return Number.isFinite(recordedRealBoard) && entry.realBoardNumber != null && entry.realBoardNumber !== ''
+            ? recordedRealBoard
+            : this.getRealBoardNumber(entry.round, entry.board);
+    },
+
+    updateTableBoardOptions() {
+        const select = document.getElementById('table-board-number');
+        if (!select) return;
+
+        const round = Number(document.getElementById('round-select').value) || 1;
+        const table = Number(document.getElementById('table-select').value) || 1;
+        const boardCount = this.getTableBoardCount(table);
+        const currentBoard = Number(select.value);
+        select.innerHTML = '';
+        for (let localBoard = 1; localBoard <= boardCount; localBoard++) {
+            const realBoard = this.getTableRealBoardNumber(round, table, localBoard);
+            const alreadyEntered = this.entries.some(entry =>
+                Number(entry.round) === round &&
+                Number(entry.table) === table &&
+                this.getEntryRealBoardNumber(entry) === realBoard
+            );
+            const option = document.createElement('option');
+            option.value = String(localBoard);
+            option.textContent = `${realBoard}${alreadyEntered ? ' ✓' : ''}`;
+            select.appendChild(option);
+        }
+
+        select.disabled = boardCount === 0;
+        if (boardCount > 0) {
+            select.value = currentBoard >= 1 && currentBoard <= boardCount ? String(currentBoard) : '1';
+        }
         this.updateTableBoardDetails();
     },
 
@@ -906,8 +1038,9 @@ const app = {
 
     getSelectedTableBoardDetails() {
         const round = parseInt(document.getElementById('round-select').value, 10);
+        const table = parseInt(document.getElementById('table-select').value, 10);
         const board = parseInt(document.getElementById('table-board-number').value, 10);
-        return this.getBoardDetails(this.getRealBoardNumber(round, board));
+        return this.getBoardDetails(this.getTableRealBoardNumber(round, table, board));
     },
 
     isVulnerableForDeclarer(vulnerability, declarer) {
@@ -924,13 +1057,14 @@ const app = {
 
         const round = parseInt(document.getElementById('round-select').value, 10);
         const board = parseInt(boardSelect.value, 10);
-        const realBoard = this.getRealBoardNumber(round, board);
+        const table = parseInt(document.getElementById('table-select').value, 10);
+        const realBoard = this.getTableRealBoardNumber(round, table, board);
         const boardDetails = this.getBoardDetails(realBoard);
         const declarer = document.getElementById('table-declarer').value;
         const vulnerable = this.isVulnerableForDeclarer(boardDetails.vulnerability, declarer);
         vulnerabilitySelect.value = String(vulnerable);
         if (boardNumberDetails) {
-            boardNumberDetails.textContent = `Local board ${board} / Real board ${realBoard}`;
+            boardNumberDetails.textContent = `Board ${realBoard} selected`;
         }
         const vulnerabilityText = boardDetails.vulnerability === 'None' ? 'None vulnerable' : boardDetails.vulnerability === 'Both' ? 'Both vulnerable' : `${boardDetails.vulnerability} vulnerable`;
         details.innerHTML = `Real board ${realBoard}: Dealer <span class="board-detail-dealer">${boardDetails.dealer}</span>; <span class="board-detail-vulnerability">${vulnerabilityText}</span>.`;
@@ -1200,6 +1334,7 @@ const app = {
                         round: scoreValue.round,
                         table: scoreValue.table,
                         board: scoreValue.board,
+                        realBoardNumber: scoreValue.realBoardNumber,
                         rawDiff: scoreValue.rawDiff,
                         contractLevel: scoreValue.contractLevel,
                         contractStrain: scoreValue.contractStrain,
@@ -1351,6 +1486,7 @@ const app = {
             round: entry.round,
             table: entry.table,
             board: entry.board,
+            realBoardNumber: entry.realBoardNumber,
             rawDiff: entry.rawDiff,
             contractLevel: entry.contractLevel,
             contractStrain: entry.contractStrain,
@@ -1738,6 +1874,9 @@ const app = {
             return alert('Please select a valid round, table, and board number.');
         }
 
+        const realBoardNumber = this.currentRole === 'table'
+            ? this.getTableRealBoardNumber(round, table, board)
+            : this.getRealBoardNumber(round, board);
         let row;
         if (this.currentRole === 'table') {
             const selectedBid = document.getElementById('table-selected-bid').value;
@@ -1758,6 +1897,7 @@ const app = {
                     round,
                     table,
                     board,
+                    realBoardNumber,
                     contractLevel: 0,
                     contractStrain: 'pass',
                     declarer: '',
@@ -1798,6 +1938,7 @@ const app = {
                     round,
                     table,
                     board,
+                    realBoardNumber,
                     contractLevel: level,
                     contractStrain: strain,
                     declarer,
@@ -1829,6 +1970,7 @@ const app = {
                 round,
                 table,
                 board,
+                realBoardNumber,
                 rawDiff: diff,
                 score: diff,
                 nsTeam: position.ns,
@@ -1880,6 +2022,7 @@ const app = {
             round: entry.round || '',
             table: entry.table || '',
             board: entry.board || '',
+            realBoardNumber: this.getEntryRealBoardNumber(entry),
             nsPairName: this.getTeamDisplayName(entry.nsTeam),
             ewPairName: this.getTeamDisplayName(entry.ewTeam),
             bid: entry.contractDescription || '',
@@ -1889,7 +2032,7 @@ const app = {
             tricksTaken: entry.tricksTaken != null ? entry.tricksTaken : ''
         }));
 
-        const header = ['round', 'table', 'board', 'nsPairName', 'ewPairName', 'bid', 'teamBidding', 'doubleStatus', 'vulnerable', 'tricksTaken'];
+        const header = ['round', 'table', 'board', 'nsPairName', 'ewPairName', 'bid', 'teamBidding', 'doubleStatus', 'vulnerable', 'tricksTaken', 'realBoardNumber'];
         const csvContent = [header.join(','), ...rows.map(row => header.map(key => this.escapeCsvValue(row[key])).join(','))].join('\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -1962,6 +2105,7 @@ const app = {
                 const round = parseInt(record.round, 10);
                 const table = parseInt(record.table, 10);
                 const board = parseInt(record.board, 10);
+                const realBoardNumber = parseInt(record.realboardnumber, 10);
                 if (!round || !table || !board) return;
 
                 const position = this.rounds[round] && this.rounds[round][`table${table}`];
@@ -1997,6 +2141,7 @@ const app = {
                     round,
                     table,
                     board,
+                    realBoardNumber: Number.isFinite(realBoardNumber) ? realBoardNumber : undefined,
                     contractLevel: level,
                     contractStrain: strain,
                     declarer,
@@ -2046,6 +2191,112 @@ const app = {
         if (picker) {
             picker.style.display = 'none';
         }
+    },
+
+    openTricksPicker() {
+        const picker = document.getElementById('table-tricks-picker');
+        const grid = document.getElementById('table-tricks-number-grid');
+        if (!picker || !grid) return;
+
+        grid.innerHTML = Array.from({ length: 13 }, (_, index) => {
+            const tricks = index + 1;
+            return `<button class="btn-secondary tricks-picker-option" type="button" data-tricks="${tricks}" onclick="app.selectTricksTaken(${tricks})">${tricks}</button>`;
+        }).join('');
+
+        const contractTricks = this.getSelectedContractTrickCount();
+        this.maxUndertricks = contractTricks === null ? 13 : contractTricks;
+        this.maxOvertricks = contractTricks === null ? 13 : 13 - contractTricks;
+        const currentValue = parseInt(document.getElementById('table-tricks-taken').value, 10);
+        this.undertrickMagnitude = Math.max(1, Math.min(this.undertrickMagnitude, this.maxUndertricks));
+        this.overtrickMagnitude = Math.max(1, Math.min(this.overtrickMagnitude, Math.max(1, this.maxOvertricks)));
+
+        this.updateTricksPickerState(currentValue, contractTricks);
+        picker.style.display = 'flex';
+        const selectedButton = grid.querySelector(`[data-tricks="${currentValue}"]`) || grid.querySelector('button');
+        if (selectedButton) selectedButton.focus();
+    },
+
+    closeTricksPicker() {
+        const picker = document.getElementById('table-tricks-picker');
+        if (picker) picker.style.display = 'none';
+    },
+
+    getSelectedContractTrickCount() {
+        const selectedBid = document.getElementById('table-selected-bid').value;
+        if (!selectedBid || selectedBid === 'PASS') return null;
+        const { level } = this.parseBid(selectedBid);
+        return Number.isInteger(level) && level >= 1 && level <= 7 ? 6 + level : null;
+    },
+
+    updateTricksPickerState(currentValue, contractTricks) {
+        const grid = document.getElementById('table-tricks-number-grid');
+        if (grid) {
+            grid.querySelectorAll('[data-tricks]').forEach(button => {
+                button.classList.toggle('selected', button.dataset.tricks === String(currentValue));
+            });
+        }
+
+        const underButton = document.getElementById('tricks-under-select');
+        const overButton = document.getElementById('tricks-over-select');
+        const madeButton = document.getElementById('tricks-made-select');
+        const underValue = contractTricks === null ? null : contractTricks - this.undertrickMagnitude;
+        const overValue = contractTricks === null ? null : contractTricks + this.overtrickMagnitude;
+        if (underButton) {
+            underButton.textContent = `-${this.undertrickMagnitude}`;
+            underButton.disabled = contractTricks === null || this.maxUndertricks < 1;
+            underButton.classList.toggle('selected', currentValue === underValue);
+        }
+        if (overButton) {
+            overButton.textContent = `+${this.overtrickMagnitude}`;
+            overButton.disabled = contractTricks === null || this.maxOvertricks < 1;
+            overButton.classList.toggle('selected', currentValue === overValue);
+        }
+        if (madeButton) {
+            madeButton.disabled = contractTricks === null;
+            madeButton.classList.toggle('selected', contractTricks !== null && currentValue === contractTricks);
+        }
+
+        const underDecrease = document.getElementById('tricks-under-decrease');
+        const underIncrease = document.getElementById('tricks-under-increase');
+        const overDecrease = document.getElementById('tricks-over-decrease');
+        const overIncrease = document.getElementById('tricks-over-increase');
+        if (underDecrease) underDecrease.disabled = contractTricks === null || this.undertrickMagnitude <= 1;
+        if (underIncrease) underIncrease.disabled = contractTricks === null || this.undertrickMagnitude >= this.maxUndertricks;
+        if (overDecrease) overDecrease.disabled = contractTricks === null || this.overtrickMagnitude <= 1;
+        if (overIncrease) overIncrease.disabled = contractTricks === null || this.overtrickMagnitude >= this.maxOvertricks;
+    },
+
+    adjustRelativeTricks(side, change) {
+        if (side === 'under') {
+            this.undertrickMagnitude = Math.max(1, Math.min(this.maxUndertricks, this.undertrickMagnitude + change));
+        } else {
+            this.overtrickMagnitude = Math.max(1, Math.min(this.maxOvertricks, this.overtrickMagnitude + change));
+        }
+        const currentValue = parseInt(document.getElementById('table-tricks-taken').value, 10);
+        this.updateTricksPickerState(currentValue, this.getSelectedContractTrickCount());
+    },
+
+    selectRelativeTricks(side) {
+        const contractTricks = this.getSelectedContractTrickCount();
+        if (contractTricks === null) return;
+        const tricks = side === 'under'
+            ? contractTricks - this.undertrickMagnitude
+            : contractTricks + this.overtrickMagnitude;
+        this.selectTricksTaken(tricks);
+    },
+
+    selectMadeTricks() {
+        const contractTricks = this.getSelectedContractTrickCount();
+        if (contractTricks !== null) this.selectTricksTaken(contractTricks);
+    },
+
+    selectTricksTaken(tricks) {
+        if (!Number.isInteger(tricks) || tricks < 0 || tricks > 13) {
+            return alert('Please select a valid number of tricks taken.');
+        }
+        document.getElementById('table-tricks-taken').value = tricks;
+        this.closeTricksPicker();
+        this.updateTableScorePreview();
     },
 
     clearSelectedBid() {
@@ -2190,6 +2441,7 @@ const app = {
 
     renderBoardResults() {
         const container = document.getElementById('board-results-container');
+        this.updateTableBoardOptions();
         if (this.entries.length === 0) {
             container.innerHTML = '<p class="meta">No board results recorded yet.</p>';
             return;
@@ -2210,7 +2462,7 @@ const app = {
             pairCumulative[ewTeamKey] = ewRunningTotal;
             const nsDisplay = this.getTeamDisplayName(entry.nsTeam);
             const ewDisplay = this.getTeamDisplayName(entry.ewTeam);
-            const realBoard = this.getRealBoardNumber(entry.round, entry.board);
+            const realBoard = this.getEntryRealBoardNumber(entry);
             html += `<tr>
                 <td>${entry.round}</td>
                 <td>${entry.table}</td>
@@ -2250,7 +2502,7 @@ const app = {
 
         this.entries.forEach(entry => {
             const roundKey = entry.round;
-            const boardKey = entry.board;
+            const boardKey = this.getEntryRealBoardNumber(entry);
             if (!boardEntriesByRoundBoard[roundKey]) {
                 boardEntriesByRoundBoard[roundKey] = {};
             }
@@ -2367,7 +2619,7 @@ const app = {
         const boardGroups = {};
         this.entries.forEach(entry => {
             const round = Number(entry.round);
-            const board = Number(entry.board);
+            const board = this.getEntryRealBoardNumber(entry);
             const key = `${round}-${board}`;
             if (!boardGroups[key]) boardGroups[key] = [];
             boardGroups[key].push(entry);
@@ -2419,7 +2671,7 @@ const app = {
                 }
             }
 
-            const realBoardNum = this.getRealBoardNumber(round, board);
+            const realBoardNum = board;
             rows.push({
                 round,
                 board,
@@ -2497,7 +2749,7 @@ const app = {
         const boardGroups = {};
         this.entries.forEach(entry => {
             const round = Number(entry.round);
-            const board = Number(entry.board);
+            const board = this.getEntryRealBoardNumber(entry);
             const key = `${round}-${board}`;
             if (!boardGroups[key]) boardGroups[key] = [];
             boardGroups[key].push(entry);
@@ -2531,7 +2783,7 @@ const app = {
             const ewWinner = scoreDiff === 0
                 ? 'Tie'
                 : scoreDiff > 0 ? run2EW : run1EW;
-            const realBoardNum = this.getRealBoardNumber(round, board);
+            const realBoardNum = board;
 
             rows.push({
                 round,
@@ -2591,7 +2843,7 @@ const app = {
         const boardGroups = {};
         this.entries.forEach(entry => {
             const round = Number(entry.round);
-            const board = Number(entry.board);
+            const board = this.getEntryRealBoardNumber(entry);
             if (!boardGroups[round]) boardGroups[round] = {};
             if (!boardGroups[round][board]) boardGroups[round][board] = [];
             boardGroups[round][board].push(entry);
@@ -2663,7 +2915,7 @@ const app = {
                 rows.push({
                     round,
                     board: Number(boardKey),
-                    realBoardNum: this.getRealBoardNumber(round, Number(boardKey)),
+                    realBoardNum: Number(boardKey),
                     rawTotals,
                     impTotals,
                     nsWinner,
